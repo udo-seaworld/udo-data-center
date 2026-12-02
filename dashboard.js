@@ -1,4 +1,4 @@
-import {renderCoupon} from './coupon-test.js?v=03';
+import {renderCoupon} from './coupon-test.js?v=041';
 import {renderTest} from './barcode-test.js';
 import {db,profile} from './auth.js';
 const $=s=>document.querySelector(s);const menus=['통합 대시보드','제주관광데이터','자사 QR','　제휴 SECRET DIVE','　모바일 해저 탐험증','　모바일 해저 탐험 가이드','　시즌별 이벤트 QR','웹페이지 제작기','고객 리뷰 관리','쿠폰 및 탐험증','　바코드 테스트','　할인권 인증 테스트','통계 및 보고서','프로젝트 관리','시스템 설정'];
