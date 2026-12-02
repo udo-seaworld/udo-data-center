@@ -1,0 +1,5 @@
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import {URL,KEY} from './config.js';
+export const db=createClient(URL,KEY);
+export async function profile(){const {data:{user},error}=await db.auth.getUser();if(error||!user)return null;const {data,error:e}=await db.from('admin_profiles').select('display_name,role,active').eq('user_id',user.id).maybeSingle();if(e)throw e;return data?.active&&['owner','editor','staff','viewer'].includes(data.role)?data:null;}
+const form=document.querySelector('#login');if(form)form.addEventListener('submit',async e=>{e.preventDefault();const status=document.querySelector('#status'),btn=form.querySelector('button');btn.disabled=true;status.textContent='확인 중…';try{const {error}=await db.auth.signInWithPassword({email:document.querySelector('#email').value,password:document.querySelector('#password').value});if(error)throw error;if(!await profile()){await db.auth.signOut();throw Error('활성 직원 계정이 아닙니다.');}location.replace('dashboard.html');}catch(e){status.textContent='로그인 실패: '+e.message;}finally{btn.disabled=false;}});
