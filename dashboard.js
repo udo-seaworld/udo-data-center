@@ -1,4 +1,4 @@
-import {renderBuilder} from "./page-builder.js?v=081";
+import {renderBuilder} from "./page-builder.js?v=082";
 import {renderDesign} from './coupon-design.js?v=062';
 import {renderCoupon} from './coupon-test.js?v=062';
 import {renderTest} from './barcode-test.js';
