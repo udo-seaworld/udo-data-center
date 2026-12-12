@@ -27,7 +27,7 @@ function mountFeed(host,kind){
  <button class="add03">＋ ${review?'리뷰':'이벤트'} 등록</button></div>
  <div hidden><form>
  <label>${review?'리뷰 출처':'이벤트명'}<input name="title" required maxlength="90" placeholder="${review?'예시 · 현장 설문':'이벤트 제목'}"></label>
- ${review?'':'<label>시작일<input type="date" name="begins" required></label><label>종료일<input type="date" name="ends" required></label>'}
+ ${review?'':'<label><input type="checkbox" data-onsite style="display:inline;width:auto"> 현장 이벤트 · 가이드 안내에 제목 포함</label><label>시작일<input type="date" name="begins" required></label><label>종료일<input type="date" name="ends" required></label>'}
  <label>${review?'리뷰 내용 · 개인정보 제외':'제작 현황 및 메모'}<textarea rows="3" maxlength="2000" name="body" ${review?'required':''}></textarea></label>
  <button>저장</button></form></div><small role="status"></small><div class="list03"></div>`
  const q=s=>host.querySelector(s),list=q('.list03'),f=q('form'),msg=q('[role=status]'),info=q('.info03')
@@ -77,6 +77,8 @@ function mountFeed(host,kind){
  }
  f.onsubmit=async e=>{
  e.preventDefault();const r=Object.fromEntries(new FormData(f));r.title=r.title.trim();r.body=r.body.trim()
+ if(!review&&r.title&&q('[data-onsite]').checked&&!r.title.startsWith('[현장]'))r.title='[현장] '+r.title
+ if(r.title.length>90){msg.textContent='현장 이벤트 제목은 85자 이내로 입력해 주세요.';return}
  if(!r.title||(review&&!r.body)||r.ends<r.begins){msg.textContent='입력 내용과 기간을 확인해 주세요.';return}
  const btn=q('form button');btn.disabled=true
  try{const {error}=await db.from(table03).insert({...r,kind});if(error)throw error
