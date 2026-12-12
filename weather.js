@@ -184,7 +184,7 @@ export function openWeather(host, db, manual) {
       ws = status("warning_now", 15);
     const state =
       ws !== "수집 성공"
-        ? ws
+        ? ws + " · 마지막 저장값 참고"
         : !w
           ? "자료 없음"
           : stale(w.checked_at, 15)
@@ -215,7 +215,7 @@ export function openWeather(host, db, manual) {
       safe(state) +
       "</b><br><small>마지막 저장 자료 " +
       time(w?.checked_at) +
-      " · 일치 건수만으로 특보 유무를 판단할 수 없습니다.</small>" +
+      " · 발효 여부는 기상청에서 확인하세요.</small>" +
       warnings +
       '</div><div class="cards">' +
       card("188") +

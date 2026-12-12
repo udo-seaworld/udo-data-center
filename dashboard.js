@@ -1,5 +1,5 @@
 import {renderExtra} from './extra.js?v=0101';
-import {renderWorkspace,renderHome,workspaceMenus} from './workspace.js?v=0101';
+import {feedPage,renderWorkspace,renderHome,workspaceMenus} from './workspace.js?v=010254';
 import {renderTourism} from './tourism.js?v=0100';
 import {renderMemo} from './memo.js?v=0101';
 import {renderCompletion} from './completion-admin.js?v=097';
@@ -18,12 +18,12 @@ function buildNav(){const nav=$('#nav');nav.replaceChildren();for(let i=0;i<menu
 let closeWeather;
 function show(name){
 closeWeather?.(); closeWeather=null;
-markActive(name);$('#detail').replaceChildren();$('#heading').textContent=name.trim();$('#tiles').replaceChildren();if(name===menus[0]){renderHome($('#detail'),show);return;}if(['고객 리뷰 관리','콘텐츠 제작 현황','통계 및 보고서','이용객 및 예약 경로 기록'].includes(name)){renderExtra($('#detail'),name).catch(e=>$('#detail').textContent=e.message);return;}if(name.trim()==='기상 및 해상 환경'){
+markActive(name);$('#detail').replaceChildren();$('#heading').textContent=name.trim();$('#tiles').replaceChildren();if(['고객 리뷰 관리','콘텐츠 제작 현황'].includes(name.trim())){feedPage($('#detail'),name.trim());return;}if(name===menus[0]){const detail=$("#detail");renderHome(detail,show);const home=detail.querySelector("#seaHome");import("./weather-home.js?v=010254").then(m=>{if(home.isConnected)closeWeather=m.start(home,db,show)}).catch(()=>{home.textContent="관측 요약을 열 수 없습니다."});return;}if(['고객 리뷰 관리','콘텐츠 제작 현황','통계 및 보고서','이용객 및 예약 경로 기록'].includes(name)){renderExtra($('#detail'),name).catch(e=>$('#detail').textContent=e.message);return;}if(name.trim()==='기상 및 해상 환경'){
  const host=document.createElement('div');
  $('#detail').append(host);
  const manual=(target=host)=>renderWorkspace(target,'weather').catch(()=>target.textContent='기록 화면 조회 실패');
  host.textContent='관측 화면 준비 중…';
- import('./weather.js?v=01024').then(m=>{
+ import('./weather.js?v=010254').then(m=>{
  if(host.isConnected)closeWeather=m.openWeather(host,db,manual);
  }).catch(()=>{if(host.isConnected)manual()});
  return;
