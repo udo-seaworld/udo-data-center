@@ -81,10 +81,19 @@ app.innerHTML=`<style>
 <label>시야 안내<textarea data-end rows="2">수중 시야는 운항부에서 업데이트하는 대로 안내드리겠습니다.</textarea></label>
 <button data-future>자동 발송 예정 문구 보기</button><small data-futuretext hidden>시야는 운항부에서 업데이트하는 대로 자동 발송해 드리겠습니다.</small><small>자동 발송 연동 전에는 직접 복사해서 전달해 주세요.</small></details>
 </div>
-<div class="side"><div class="line"><b>카카오톡 미리보기</b><small>작성 전용 · 발송 안 됨</small></div>
+<div class="side"><div class="line"><b>카카오톡 미리보기</b><small>직원 선택 발송 · 자동 전송 없음</small></div>
 <div class="chat"><div class="chatrow"><div class="avatar">UDO</div><div><b>씨월드 우도잠수함</b><img hidden data-pic alt="현장 촬영 사진"><div class="bubble"></div></div></div></div>
 <div class="line"><small data-length></small><small data-date></small></div>
-<button class="copy">안내문 복사</button><small role="status"></small><textarea hidden readonly data-fallback rows="6"></textarea></div></div>`
+<button data-kakao disabled style="background:#fee500;color:#191919;width:100%;font-size:16px;padding:13px">카카오톡 공유 창 열기</button>
+<small data-shareinfo></small>
+<button data-native hidden>기기 공유 · 텍스트</button>
+<button class="copy">안내문 복사</button><small role="status"></small><textarea hidden readonly data-fallback rows="6"></textarea>
+<small role="status" data-sharemsg></small>
+<details data-settings class="group"><summary>카카오 공유 설정</summary>
+<small>현재 브라우저에 저장합니다. 앱의 JavaScript 키만 사용하세요. Admin 키 및 앱 시크릿 입력 금지.</small>
+<label>JavaScript 키<input type="password" autocomplete="off" data-jskey></label>
+<label>카카오 앱에 등록한 고객용 공개 홈페이지<input data-public type="url" placeholder="https://…"></label>
+<button data-enable>설정 저장 및 SDK 준비</button> <button data-clearset>설정 지우기</button></details></div></div>`
 const q=s=>app.querySelector(s),all=s=>[...app.querySelectorAll(s)]
 const el=k=>q('[data-'+k+']')
 let mode='book',normal='book'
@@ -200,6 +209,7 @@ q('.bubble').textContent=rendered
 el('date').textContent=dock?'상가 기간 안내':label
 el('length').textContent=Array.from(rendered).length+'자'
 q('.copy').disabled=busy||!!block||base!==date(0)
+syncShare()
 el('fallback').hidden=true
 q('[role=status]').textContent=base!==date(0)?'날짜가 바뀌었습니다. 페이지를 다시 열어 주세요.':block?block:busy?'조회 중…':booking&&d.weather&&!lines.length?'해상예보가 빠졌습니다. 내용을 확인해 주세요.':'복사 전 날짜와 내용을 확인해 주세요.'
 }
@@ -223,6 +233,58 @@ events=(get(3)||[]).filter(x=>/^\[현장\]\s*\S/.test(x.title)).map(x=>({...x,ti
 failed={weather:!w,water:!get(1),events:!get(3)}
 busy=false;el('reload').disabled=false;sync()
 }
+let state='미설정',ready=false,publicUrl='',key='',pending=false
+const msg=k=>el('sharemsg').textContent=k
+const shareBtn=el('kakao')
+function syncShare(){
+ const len=rendered.length
+ shareBtn.disabled=q('.copy').disabled||!ready||len>200
+ el('native').hidden=!navigator.share
+ el('native').disabled=q('.copy').disabled
+ el('shareinfo').textContent=state+' · '+len+'/200'+(len>200?' · 길이를 줄이거나 전체 문구를 복사해 주세요.':'')+(mode==='sight'&&draft().photo?' · 사진 별도 첨부':'')
+}
+function storeSettings(){
+ if(pending)return
+ const raw=el('public').value.trim(),candidate=el('jskey').value.trim()
+ if(!/^[0-9a-f]{32}$/i.test(candidate)){msg('카카오 앱의 JavaScript 키를 확인해 주세요.');return}
+ let url
+ try{url=new URL(raw);if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||/dashboard|admin|supabase\.co/i.test(url.href))throw Error()}catch{msg('계정 정보나 쿼리 없는 공개 HTTPS 안내 주소를 입력해 주세요.');return}
+ if(window.Kakao?.isInitialized()&&candidate!==key){msg('키를 변경하려면 설정을 지우고 새로고침해 주세요.');return}
+ key=candidate;publicUrl=url.href;ready=false;pending=true;state='SDK 로드 중';syncShare()
+ const fail=()=>{pending=false;state='연결 확인 필요';syncShare();msg('SDK를 불러오지 못했습니다. 네트워크와 키를 확인해 주세요.')}
+ const init=()=>{try{
+ const api=window.Kakao
+ if(!api.isInitialized())api.init(key)
+ if(!api.isInitialized()||!api.Share?.sendDefault)throw Error()
+ pending=false;ready=true;state='공유 창 열기 준비'
+ try{localStorage.setItem('udo.kakao.share',JSON.stringify([key,publicUrl]))}catch{}
+ el('settings').open=false;msg('첫 시험은 나와의 채팅을 선택하세요.');syncShare()
+ }catch{fail()}}
+ if(window.Kakao)return init()
+ const script=document.createElement('script')
+ script.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js'
+ script.crossOrigin='anonymous';script.onload=init;script.onerror=fail;document.head.append(script)
+}
+el('enable').onclick=storeSettings
+el('clearset').onclick=()=>{if(pending)return;try{localStorage.removeItem('udo.kakao.share')}catch{}el('jskey').value=el('public').value='';ready=false;state='미설정';syncShare();msg('저장 설정을 지웠습니다. 다른 앱 키 사용 전 새로고침해 주세요.')}
+function checkShare(){
+ const before=rendered;draw()
+ if(q('.copy').disabled||before!==rendered){msg('변경된 안내문을 다시 확인해 주세요.');return false}
+ return true
+}
+shareBtn.onclick=async()=>{
+ if(!checkShare()||shareBtn.disabled)return
+ try{
+ await window.Kakao.Share.sendDefault({objectType:'text',text:rendered,link:{webUrl:publicUrl,mobileWebUrl:publicUrl}})
+ msg('카카오톡에서 대상과 전송 결과를 확인해 주세요. 창이 안 열리면 팝업 설정을 확인하세요.')
+ }catch{msg('공유 요청 실패 · 앱 키와 도메인 등록 상태를 확인해 주세요.')}
+}
+el('native').onclick=async()=>{
+ if(!checkShare())return
+ try{await navigator.share({text:rendered});msg('선택한 앱에서 전송 여부를 확인해 주세요.')}catch(e){msg(e.name==='AbortError'?'공유를 취소했습니다.':'기기 공유를 열 수 없습니다. 문구를 복사해 주세요.')}
+}
+try{const pair=JSON.parse(localStorage.getItem('udo.kakao.share'));if(pair){[el('jskey').value,el('public').value]=pair;key=pair[0];storeSettings()}}catch{}
+
 el('reload').onclick=load
 load()
 const timer=setInterval(()=>{if(!document.hidden)load()},60000)
