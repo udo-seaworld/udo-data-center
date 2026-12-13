@@ -20,8 +20,13 @@ function show(name){
 closeWeather?.(); closeWeather=null;
 markActive(name);$('#detail').replaceChildren();$('#heading').textContent=name.trim();$('#tiles').replaceChildren();const isGuide=name.trim()==='가이드 시야 및 성산날씨 안내문';
 $('#subtitle').textContent=isGuide?'가이드 안내 · 카카오톡 문구 작성 및 복사':'수중 관측 · 해상 예보 · 제주 관광데이터';
+if(['모바일 해저 탐험증','희망 항차 선호도'].includes(name.trim())){
+ const top=document.createElement('div'),body=document.createElement('div');$('#detail').append(top,body)
+ const pref=name.trim()==='희망 항차 선호도'
+ if(pref)renderWorkspace(body,'preference')
+ import('./votes038.js').then(m=>m.view(top,db,pref)).catch(()=>top.textContent='월간 집계를 불러오지 못했습니다.');return}
 if(isGuide){const host=document.createElement('div');$('#detail').append(host);import('./guide.js?v=010360').then(m=>{if(host.isConnected)m.guide(host,db)}).catch(()=>host.textContent='안내문 화면을 열 수 없습니다.');return;}
-if(['갤러리 관리','고객 리뷰 관리'].includes(name.trim())&&!(name.trim()==='고객 리뷰 관리'&&viewer037)){const host=document.createElement('div');$('#detail').append(host);import('./content037.js').then(m=>{if(host.isConnected)m.mount(host,db,name.trim()==='갤러리 관리'?'gallery':'review')}).catch(()=>host.textContent='037 파일을 확인하세요.');return;}
+if(['갤러리 관리','고객 리뷰 관리'].includes(name.trim())&&!(name.trim()==='고객 리뷰 관리'&&viewer037)){const host=document.createElement('div');$('#detail').append(host);import('./content038.js').then(m=>{if(host.isConnected)m.mount(host,db,name.trim()==='갤러리 관리'?'gallery':'review')}).catch(()=>host.textContent='037 파일을 확인하세요.');return;}
 if(['고객 리뷰 관리' ,'콘텐츠 제작 현황'].includes(name.trim())){feedPage($('#detail'),name.trim());return;}if(name===menus[0]){const detail=$("#detail");renderHome(detail,show);const home=detail.querySelector("#seaHome");import("./weather-home.js?v=010254").then(m=>{if(home.isConnected)closeWeather=m.start(home,db,show)}).catch(()=>{home.textContent="관측 요약을 열 수 없습니다."});return;}if(['고객 리뷰 관리','콘텐츠 제작 현황','통계 및 보고서','이용객 및 예약 경로 기록'].includes(name)){renderExtra($('#detail'),name).catch(e=>$('#detail').textContent=e.message);return;}if(name.trim()==='기상 및 해상 환경'){
  const host=document.createElement('div');
  $('#detail').append(host);
