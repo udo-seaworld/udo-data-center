@@ -48,7 +48,7 @@ const q=new URLSearchParams(location.search),day=q.get('day'),sent=q.get('sent')
 const today=new Date(Date.now()+32400000).toISOString().slice(0,10)
 const valid=/^20\d\d-\d\d-\d\d$/.test(day)&&/^20\d\d-\d\d-\d\dT\d\d:\d\d$/.test(sent)
 const panel=document.querySelectorAll('section')[service?2:1]
-if(valid){
+if(valid&&service){
  const label=document.createElement('p')
  label.style.cssText='font-size:14px;color:#b6d2e4'
  label.textContent=sent.slice(5).replace('T',' ')+' 공유 기준 · 실시간 정보가 아닙니다.'
@@ -62,13 +62,35 @@ if(valid){
  box.lastChild.textContent=day<today?'지난 일정입니다.':times.join(' · ')
  label.after(box)
  }
- }else{
- panel.querySelector('h2 small').textContent=day.slice(5)+' 안내'
- const m=q.get('m'),fish=q.get('fish'),wave=q.get('wave'),stats=panel.querySelectorAll('.stats b')
- if(/^\d{1,2}(?:\.\d{1,2})?$/.test(m))panel.querySelector('.meter span').textContent=m
- if(['많음','보통','적음'].includes(fish))stats[0].textContent=fish
- if(['약함','보통','심함'].includes(wave))stats[1].textContent=wave
- if(day<today)label.textContent='지난 관측 기록입니다. '+label.textContent
  }
 }
-tabs[service?2:1].click()</script></html>
+tabs[service?2:1].click()
+</script><script type="module">
+const sight=document.querySelectorAll('section')[1],badge=sight.querySelector('small'),stats=sight.querySelectorAll('.stats b'),meter=sight.querySelector('.meter span')
+sight.querySelector('h2').firstChild.nodeValue='오늘의 수중 시야'
+function paint(d,status){
+ badge.textContent=status
+ meter.textContent=d?.distance??'–'
+ stats[0].textContent=d?.fish||'미확인'
+ stats[1].textContent=d?.swell||'미확인'
+}
+let loading=false
+async function refresh(){
+ if(loading||document.hidden||sight.hidden)return
+ loading=true
+ const c=new AbortController(),timer=setTimeout(()=>c.abort(),9000)
+ try{
+ const {URL,KEY}=await import('./config.js')
+ const r=await fetch(URL.replace(/\/$/,'')+'/rest/v1/rpc/udo_guide_today030',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:'{}',signal:c.signal,cache:'no-store'})
+ if(!r.ok)throw Error()
+ const d=await r.json()
+ paint(d,d?.saved?d.saved+' 저장':'관측 대기')
+ }catch{paint(null,'조회 실패 · 재시도 중')}
+ finally{clearTimeout(timer);loading=false}
+}
+document.querySelectorAll('nav button')[1].addEventListener('click',refresh)
+document.addEventListener('visibilitychange',refresh)
+window.addEventListener('pageshow',refresh)
+setInterval(refresh,30000)
+refresh()
+</script></html>

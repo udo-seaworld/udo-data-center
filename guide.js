@@ -58,7 +58,7 @@ app.innerHTML=`<style>
 </div></div>
 <div class="group" data-sightbox><b>수중 시야와 너울</b>
 <label><input type="checkbox" data-water>선택일의 관측 기록 포함</label><small data-vis></small>
-<div data-wavebox><label>너울 · 현장 확인<select data-swell><option value="">미확인 · 문구 생략</option><option>약함</option><option>보통</option><option>심함</option></select></label>
+<div data-wavebox><label>너울 · 카톡 문구용 (공개 페이지는 수중 환경 관측에서 저장)<select data-swell><option value="">미확인 · 문구 생략</option><option>약함</option><option>보통</option><option>심함</option></select></label>
 <small>파고와 너울은 별개입니다. ‘심함’ 선택 시에만 멀미약 안내가 추가됩니다.</small></div>
 <label>어종 및 추가 전달사항<textarea rows="2" data-fish placeholder="직접 입력한 내용만 표시됩니다."></textarea></label>
 <label>현장 촬영 사진<input type="file" data-file accept="image/jpeg,image/png,image/webp"></label>
@@ -234,6 +234,7 @@ db.from('udo_ops_feed03').select('id,title,begins,ends').eq('kind','event').lte(
 if(!app.isConnected)return
 const get=i=>results[i].value?.error?null:results[i].value?.data
 w=get(0);water=[...(get(1)||[]),...(get(2)||[])]
+drafts.forEach((d,i)=>{d.swell=water.find(r=>r.kind==='water'&&r.day===date(i))?.doc?.swell||''})
 events=(get(3)||[]).filter(x=>/^\[현장\]\s*\S/.test(x.title)).map(x=>({...x,title:x.title.replace(/^\[현장\]\s*/, '')}))
 failed={weather:!w,water:!get(1),events:!get(3)}
 busy=false;el('reload').disabled=false;sync()
@@ -287,13 +288,8 @@ shareBtn.onclick=async()=>{
  u.searchParams.set('day',day)
  u.searchParams.set('sent',local(now()).slice(0,16))
  }
- if(sight){
- const o=d.water?water.find(r=>r.kind==='water'&&r.day===day)?.doc:null
- if(o?.distance!=null&&/^\d{1,2}(?:\.\d{1,2})?$/.test(String(o.distance)))u.searchParams.set('m',o.distance)
- if(['많음','적음','보통'].includes(o?.fish))u.searchParams.set('fish',o.fish)
- if(d.swell)u.searchParams.set('wave',d.swell)
- }else if(mode==='book')u.searchParams.set('times',[...d.slots].sort().join(','))
- await window.Kakao.Share.sendDefault({objectType:'text',text:rendered,buttonTitle:sight?'수중 시야 보기':'운항 안내 보기',link:{webUrl:u.href,mobileWebUrl:u.href}})
+ if(mode==='book')u.searchParams.set('times',[...d.slots].sort().join(','))
+ await window.Kakao.Share.sendDefault({objectType:'text',text:rendered,buttonTitle:sight?'오늘 시야 보기':'운항 안내 보기',link:{webUrl:u.href,mobileWebUrl:u.href}})
  msg('카카오톡에서 대상과 전송 결과를 확인해 주세요. 창이 안 열리면 팝업 설정을 확인하세요.')
  }catch{msg('공유 요청 실패 · 앱 키와 도메인 등록 상태를 확인해 주세요.')}
 }
