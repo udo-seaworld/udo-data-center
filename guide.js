@@ -51,14 +51,15 @@ app.innerHTML=`<style>
 <div class="sub"><button data-book>예약 가능한 시간</button><button data-sight>시야 및 추가 전달사항</button></div>
 <div data-booking><div class="slots"></div><div class="line"><small data-count></small><div><button data-all>전체 선택</button> <button data-none>해제</button></div></div>
 <small>잔여 좌석을 확인한 뒤 가능한 시간만 선택해 주세요.</small></div></div>
-<div class="group" data-forbook><b>성산읍·우도 날씨</b>
-<label><input type="checkbox" data-weather>날씨와 해상 안내 포함</label>
-<div data-weatherbox><div class="sky"></div><small data-issued></small>
-<label>성산읍 날씨 · 직접 확인<input data-land placeholder="예시　오전 맑음, 오후 흐림"></label>
-<label>너울 · 현장 확인<select data-swell><option value="">미확인 · 문구 생략</option><option>약함</option><option>보통</option><option>심함</option></select></label>
-<small>파고와 너울은 별개입니다. ‘심함’ 선택 시에만 멀미약 안내가 추가됩니다.</small></div></div>
-<div class="group" data-sightbox><b>수중 시야와 어종</b>
+<div class="group" data-forbook><b>성산읍 날씨와 해상 예보</b>
+<label data-citybox>성산읍 날씨 · 직접 입력 (필수)<input autocomplete="off" data-land placeholder="예시　오전 맑음, 오후 흐림"></label>
+<label><input type="checkbox" data-weather>제주도동부앞바다 예보 포함</label>
+<div data-weatherbox><small>카톡에는 시간대별 날씨만 표시됩니다. 풍향과 파고는 직원 확인용입니다.</small><div class="sky"></div><small data-issued></small>
+</div></div>
+<div class="group" data-sightbox><b>수중 시야와 너울</b>
 <label><input type="checkbox" data-water>선택일의 관측 기록 포함</label><small data-vis></small>
+<div data-wavebox><label>너울 · 현장 확인<select data-swell><option value="">미확인 · 문구 생략</option><option>약함</option><option>보통</option><option>심함</option></select></label>
+<small>파고와 너울은 별개입니다. ‘심함’ 선택 시에만 멀미약 안내가 추가됩니다.</small></div>
 <label>어종 및 추가 전달사항<textarea rows="2" data-fish placeholder="직접 입력한 내용만 표시됩니다."></textarea></label>
 <label>현장 촬영 사진<input type="file" data-file accept="image/jpeg,image/png,image/webp"></label>
 <div class="line"><small data-filename></small><button data-remove>사진 삭제</button></div><small data-imgstatus></small>
@@ -91,8 +92,8 @@ app.innerHTML=`<style>
 <small role="status" data-sharemsg></small>
 <details data-settings class="group"><summary>카카오 공유 설정</summary>
 <small>현재 브라우저에 저장합니다. 앱의 JavaScript 키만 사용하세요. Admin 키 및 앱 시크릿 입력 금지.</small>
-<label>JavaScript 키<input type="password" autocomplete="off" data-jskey></label>
-<label>카카오 앱에 등록한 고객용 공개 홈페이지<input data-public type="url" placeholder="https://…"></label>
+<label>JavaScript 키<input type="text" style="-webkit-text-security:disc" autocomplete="off" data-jskey></label>
+<label>가이드 안내 페이지 · 공유 시점 기준<input readonly data-public type="url" placeholder="https://…"></label>
 <button data-enable>설정 저장 및 SDK 준비</button> <button data-clearset>설정 지우기</button></details></div></div>`
 const q=s=>app.querySelector(s),all=s=>[...app.querySelectorAll(s)]
 const el=k=>q('[data-'+k+']')
@@ -173,7 +174,9 @@ el('count').textContent=times.length+'개 항차 선택'
 const f=w?.forecast,stamp=Date.parse(f?.issued_at),ms=now()
 const valid=f?.region==='12B10301'&&stamp<=ms&&ms-stamp<=43200000&&w?.forecast_log?.success===true&&Date.parse(f.collected_at)<=ms&&ms-Date.parse(f.collected_at)<=5400000
 const rows=valid?f.periods.filter(p=>local(Date.parse(p.at)).startsWith(day)&&Date.parse(p.at)+p.hours*3600000>ms):[]
-const lines=rows.map(p=>(p.hours===24?'종일':local(Date.parse(p.at)).slice(11,13)<'12'?'오전':'오후')+' '+p.text+' · '+p.wind+'풍 · 파고 '+p.min+'~'+p.max+'m')
+const brief=rows.map(p=>(p.hours===24?'종일':local(Date.parse(p.at)).slice(11,13)<'12'?'오전':'오후')+' '+p.text)
+const lines=rows.map((p,i)=>brief[i]+' · '+p.wind+'풍 · 파고 '+p.min+'~'+p.max+'m')
+
 el('weatherbox').hidden=!d.weather
 q('.sky').textContent=busy?'예보 조회 중…':lines.length?'제주도동부앞바다\n'+lines.join('\n'):'예보 미확인 · 자동 문구 제외'
 el('issued').textContent=failed.weather?'조회 실패 · 기상 자료를 확인해 주세요.':f&&Number.isFinite(stamp)?'발표 '+local(stamp).replace('T',' ')+' KST'+(!valid?' · 오류 또는 갱신 지연':''):'선택일 예보 없음'
@@ -182,17 +185,18 @@ const seen=[obs?.distance!=null?'수중 시야 '+obs.distance+'m':'',obs?.fish?'
 el('vis').textContent=failed.water?'관측 조회 실패':seen||'선택일 관측 기록 없음'
 const title=el('intro').value.trim(),label=dayLabel(n)
 const parts=[(title.includes('{날짜}')?title.replaceAll('{날짜}',label):label+' '+title)+'\n'+(times.length?times.reduce((a,t,i)=>a+(i?(i%4?'  ·  ':'\n'):'')+t,''):'[예약 가능 항차를 선택해 주세요]')]
-if(d.weather){
-const info=[d.land.trim()?'성산읍 · '+d.land.trim():'',lines.length?'우도 인근 해상 예보\n'+lines.join('\n'):'',d.swell?'너울 '+d.swell:'',d.swell==='심함'?'멀미가 걱정되시는 분은 멀미약을 미리 챙겨 주세요.':''].filter(Boolean)
+const badLand=d.land.includes('@')
+{
+const info=[!badLand&&d.land.trim()?'성산읍 날씨 · '+d.land.trim():'',d.weather&&brief.length?'제주도동부앞바다\n'+brief.join('\n'):''].filter(Boolean)
 if(info.length)parts.push(info.join('\n'))
 }
-const notes=[d.water?seen:'',d.fish.trim()].filter(Boolean)
+const notes=[d.water?seen:'',d.swell?'너울 '+d.swell:'',d.swell==='심함'?'멀미가 걱정되시는 분은 멀미약을 미리 챙겨 주세요.':'',d.fish.trim()].filter(Boolean)
 
 const chosen=events.filter(e=>e.begins<=day&&e.ends>=day&&!d.off.has(e.id))
 if(chosen.length)parts.push('🎁 현장 이벤트\n'+chosen.map(e=>'• '+e.title).join('\n'))
 parts.push([el('bye').value.trim(),el('end').value.trim()].filter(Boolean).join('\n'))
 rendered=parts.filter(Boolean).join('\n\n')
-let block=!times.length?'예약 가능 항차를 선택해 주세요.':''
+let block=!d.land.trim()?'성산읍 날씨를 입력해 주세요.':badLand?'성산읍 날씨에 이메일이 있습니다. 지우고 다시 확인해 주세요.':!times.length?'예약 가능 항차를 선택해 주세요.':''
 if(sight){
  block=!notes.length&&!d.photo?'관측값, 전달사항 또는 사진을 추가해 주세요.':''
  rendered=[label+' 우도잠수함 '+(seen&&d.water?'수중 시야 안내':'추가 안내'),notes.join('\n'),d.sign.trim()].filter(Boolean).join('\n\n')
@@ -207,9 +211,10 @@ if(alert){
 q('.copy').textContent=sight&&d.photo?'문구만 복사 · 사진 별도 첨부':alert?d.kind+' 안내 복사':'안내문 복사'
 q('.bubble').textContent=rendered
 el('date').textContent=dock?'상가 기간 안내':label
-el('length').textContent=Array.from(rendered).length+'자'
+el('length').textContent=rendered.length+'자'
 q('.copy').disabled=busy||!!block||base!==date(0)
 syncShare()
+if(block)el('shareinfo').textContent=block
 el('fallback').hidden=true
 q('[role=status]').textContent=base!==date(0)?'날짜가 바뀌었습니다. 페이지를 다시 열어 주세요.':block?block:busy?'조회 중…':booking&&d.weather&&!lines.length?'해상예보가 빠졌습니다. 내용을 확인해 주세요.':'복사 전 날짜와 내용을 확인해 주세요.'
 }
@@ -241,11 +246,11 @@ function syncShare(){
  shareBtn.disabled=q('.copy').disabled||!ready||len>200
  el('native').hidden=!navigator.share
  el('native').disabled=q('.copy').disabled
- el('shareinfo').textContent=state+' · '+len+'/200'+(len>200?' · 길이를 줄이거나 전체 문구를 복사해 주세요.':'')+(mode==='sight'&&draft().photo?' · 사진 별도 첨부':'')
+ el('shareinfo').textContent=state+' · '+len+'/200'+(len>200?' · '+(len-200)+'자 줄이거나 전체 문구를 복사해 주세요.':'')+(mode==='sight'&&draft().photo?' · 사진 별도 첨부':'')
 }
 function storeSettings(){
  if(pending)return
- const raw=el('public').value.trim(),candidate=el('jskey').value.trim()
+ const raw=el('public').value='https://udo-seaworld.github.io/udo-data-center/guide.html',candidate=el('jskey').value.trim()
  if(!/^[0-9a-f]{32}$/i.test(candidate)){msg('카카오 앱의 JavaScript 키를 확인해 주세요.');return}
  let url
  try{url=new URL(raw);if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||/dashboard|admin|supabase\.co/i.test(url.href))throw Error()}catch{msg('계정 정보나 쿼리 없는 공개 HTTPS 안내 주소를 입력해 주세요.');return}
@@ -266,7 +271,7 @@ function storeSettings(){
  script.crossOrigin='anonymous';script.onload=init;script.onerror=fail;document.head.append(script)
 }
 el('enable').onclick=storeSettings
-el('clearset').onclick=()=>{if(pending)return;try{localStorage.removeItem('udo.kakao.share')}catch{}el('jskey').value=el('public').value='';ready=false;state='미설정';syncShare();msg('저장 설정을 지웠습니다. 다른 앱 키 사용 전 새로고침해 주세요.')}
+el('clearset').onclick=()=>{if(pending)return;try{localStorage.removeItem('udo.kakao.share')}catch{}el('jskey').value='';ready=false;state='미설정';syncShare();msg('저장 설정을 지웠습니다. 다른 앱 키 사용 전 새로고침해 주세요.')}
 function checkShare(){
  const before=rendered;draw()
  if(q('.copy').disabled||before!==rendered){msg('변경된 안내문을 다시 확인해 주세요.');return false}
@@ -275,7 +280,20 @@ function checkShare(){
 shareBtn.onclick=async()=>{
  if(!checkShare()||shareBtn.disabled)return
  try{
- await window.Kakao.Share.sendDefault({objectType:'text',text:rendered,link:{webUrl:publicUrl,mobileWebUrl:publicUrl}})
+ const u=new URL(publicUrl),d=draft(),day=date(n)
+ const sight=mode==='sight'
+ u.searchParams.set('tab',sight?'sight':'service')
+ if(sight||mode==='book'){
+ u.searchParams.set('day',day)
+ u.searchParams.set('sent',local(now()).slice(0,16))
+ }
+ if(sight){
+ const o=d.water?water.find(r=>r.kind==='water'&&r.day===day)?.doc:null
+ if(o?.distance!=null&&/^\d{1,2}(?:\.\d{1,2})?$/.test(String(o.distance)))u.searchParams.set('m',o.distance)
+ if(['많음','적음','보통'].includes(o?.fish))u.searchParams.set('fish',o.fish)
+ if(d.swell)u.searchParams.set('wave',d.swell)
+ }else if(mode==='book')u.searchParams.set('times',[...d.slots].sort().join(','))
+ await window.Kakao.Share.sendDefault({objectType:'text',text:rendered,buttonTitle:sight?'수중 시야 보기':'운항 안내 보기',link:{webUrl:u.href,mobileWebUrl:u.href}})
  msg('카카오톡에서 대상과 전송 결과를 확인해 주세요. 창이 안 열리면 팝업 설정을 확인하세요.')
  }catch{msg('공유 요청 실패 · 앱 키와 도메인 등록 상태를 확인해 주세요.')}
 }
@@ -283,7 +301,7 @@ el('native').onclick=async()=>{
  if(!checkShare())return
  try{await navigator.share({text:rendered});msg('선택한 앱에서 전송 여부를 확인해 주세요.')}catch(e){msg(e.name==='AbortError'?'공유를 취소했습니다.':'기기 공유를 열 수 없습니다. 문구를 복사해 주세요.')}
 }
-try{const pair=JSON.parse(localStorage.getItem('udo.kakao.share'));if(pair){[el('jskey').value,el('public').value]=pair;key=pair[0];storeSettings()}}catch{}
+el('public').value='https://udo-seaworld.github.io/udo-data-center/guide.html';try{const pair=JSON.parse(localStorage.getItem('udo.kakao.share'));if(pair){[el('jskey').value,el('public').value]=pair;key=pair[0];storeSettings()}}catch{}
 
 el('reload').onclick=load
 load()
