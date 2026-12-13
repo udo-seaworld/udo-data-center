@@ -1,0 +1,71 @@
+<!doctype html><html lang="ko"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content="noindex,nofollow,noarchive"><meta name=referrer content=no-referrer><title>우도잠수함 이벤트</title>
+<style>*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#10445a,#071526 80%);color:#f4fcff;font:16px/1.65 system-ui,sans-serif;min-height:100vh;word-break:keep-all}main{max-width:550px;margin:auto;padding:26px 16px;overflow-wrap:anywhere}header{font-weight:700}article{margin:22px 0;background:#132a40;border:1px solid #31546a;border-radius:24px;overflow:hidden}img{width:100%;display:block}img[hidden]{display:none}div{padding:26px 22px}small{color:#78e6d5;font-weight:700;letter-spacing:2px}h1{font-size:29px;line-height:1.35;margin:8px 0 16px}strong{font-size:14px;color:#83eadb}p{white-space:pre-wrap;border-top:1px solid #365167;padding-top:21px}footer{text-align:center;color:#a4b9cc;font-size:13px}button{background:#7fe4ce;border:0;padding:12px;border-radius:10px;font:inherit}</style>
+<main><header>씨월드 우도잠수함</header><article><img hidden alt=""><div><small>UDO　/　EVENT</small><h1>행사 확인 중…</h1><strong></strong><p hidden></p><button hidden>다시 확인</button></div></article><footer>제주씨월드주식회사</footer></main>
+<script type=module>
+const el=q=>document.querySelector(q),token=new URLSearchParams(location.search).get('e')
+import {drawBarcode} from './barcode040.js'
+const area=document.createElement('section');el('article div').append(area)
+import {play} from './play042.js'
+const extras=play(token,area)
+area.style='white-space:pre-line;line-height:1.8'
+let event=null,held=null,req=null,sending=false,seq2=0
+const key='udo040.'+token
+try{req=localStorage.getItem(key)}catch{}
+function line(txt,tag='div'){
+ const n=document.createElement(tag);n.textContent=txt;n.style='padding:5px 0;display:block;overflow-wrap:anywhere';area.append(n);return n
+}
+const won=x=>x.toLocaleString('ko-KR')+'원'
+function renderTicket(){
+ area.replaceChildren();if(!event)return
+ const o=held?.offer||event.offer;if(!o)return
+ if(held?.used){line('사용 완료','h2');line(new Date(held.used).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}));return}
+ if(held?.expired){line('유효기간이 지난 할인권입니다.');return}
+ if(held){
+ line(held.title+' 할인권','h2')
+ line('매표소 직원에게 바코드를 보여 주세요.')
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ svg.style='width:100%;display:block;background:white;margin:12px 0'
+ drawBarcode(svg,held.code);area.append(svg)
+ line(held.code.match(/.{4}/g).join(' ')).style='font:600 18px monospace;text-align:center;background:white;color:#081525;padding:10px 0'
+ line('사용 기한　'+held.expires+'까지')
+ }else line('1인 기준 할인 혜택','h2')
+ o.rows.forEach(({fare,mode,value,park},i)=>{
+ const price=mode==='price'?value:fare-(mode==='percent'?Math.round(fare*value/100):value)
+ line(['성인','청소년','소인'][i]+'　'+won(fare)+' → '+won(price)+'\n도립공원료 '+won(park)+' 포함 '+won(price+park))
+ })
+ line('1장 최대 '+o.limitN+'명 · 한 번만 사용 가능\n전화 예약 필수 064-784-2333\n할인권 발급만으로 예약되지 않습니다.','small').style='display:block;letter-spacing:0;color:#c2dae3'
+ if(!held){let b=line('할인권 받기 · 바코드 열기','button');b.style='width:100%;font-weight:bold';b.onclick=()=>issue(true)}
+}
+async function issue(create){
+ if(!event||sending||(!req&&!create))return
+ sending=true;const id=++seq2
+ try{
+ if(!req){req=crypto.randomUUID();try{localStorage.setItem(key,req)}catch{req=null;throw Error('이 브라우저에 할인권을 저장할 수 없습니다. 기본 브라우저로 열어 주세요.')}}
+ const cfg=await import('./config.js')
+ const r=await fetch(cfg.URL+'/rest/v1/rpc/udo_issue040',{method:'POST',headers:{apikey:cfg.KEY,'Content-Type':'application/json'},body:JSON.stringify({eid:token,req,expected:create?event.rev:null}),cache:'no-store',signal:AbortSignal.timeout(12000)})
+ const data=await r.json();if(!r.ok)throw Error(data.message||'발급을 확인해 주세요.')
+ if(id===seq2&&event){held=data;renderTicket()}
+ }catch(e){if(id===seq2&&event){if(!create&&held)held=null;renderTicket();line(create?e.message:'연결을 확인한 뒤 다시 열어 주세요.')}}
+ finally{sending=false;if(id!==seq2&&event)issue(false)}
+}
+function updateTicket(o){event=o;if(!o){held=null;seq2++;renderTicket();return}if(req&&!held){area.replaceChildren();line('할인권 확인 중…');issue(false)}else{renderTicket();if(req)issue(false)}}
+
+let seq=0
+function paint(o,msg){
+ el('h1').textContent=o?.name||msg;el('strong').textContent=o?o.begins.replaceAll('-','.')+' – '+o.ends.replaceAll('-','.'):''
+ el('p').hidden=!o;el('p').textContent=o?.body||'';el('img').hidden=!o?.photo;if(o?.photo)el('img').src=o.photo;else el('img').removeAttribute('src')
+ el('main>article>div>button').hidden=!!o;updateTicket(o);extras(!!o)
+}
+async function load(){
+ const id=++seq
+ try{
+ if(!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(token||''))return paint(null,'행사 QR을 다시 확인해 주세요.')
+ const cfg=await import('./config.js')
+ const r=await fetch(cfg.URL+'/rest/v1/rpc/udo_event039',{method:'POST',headers:{apikey:cfg.KEY,'Content-Type':'application/json'},body:JSON.stringify({token}),cache:'no-store',signal:AbortSignal.timeout(12500)})
+ if(!r.ok)throw Error()
+ const data=await r.json();if(id===seq)paint(data,'현재 진행 중인 행사가 아닙니다.')
+ }catch{if(id===seq)paint(null,'인터넷 연결을 확인해 주세요.')}
+}
+el('main>article>div>button').onclick=()=>location.reload();load();setInterval(()=>{if(!document.hidden)load()},30000)
+document.addEventListener('visibilitychange',()=>{if(document.hidden){seq++;paint(null,'행사 확인 중…')}else load()})
+</script></html>

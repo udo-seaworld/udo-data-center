@@ -133,7 +133,7 @@ aside img{cursor:pointer;touch-action:manipulation}
 <div id="voyage" role="dialog" aria-label="우도 해저 여행" hidden><canvas></canvas><button>건너뛰기 ×</button><div><b>UDO · SECRET DIVE</b><h3></h3><p></p></div></div>
 <script>
 (()=>{
-const demo=false
+
 const box=document.querySelector('#voyage'),cv=box.querySelector('canvas'),g=cv.getContext('2d'),stop=box.querySelector('button'),logo=document.querySelector('aside img'),meter=document.querySelector('.meter')
 let W,H,S,bg,raf,cleanup,prev,returnTo,active=false,kind,stamp,weather={},seen=0,enabled=true
 const {cos,sin,PI}=Math, tau=PI*2,r=Math.random
@@ -324,7 +324,7 @@ logo.onclick=()=>{const ms=Date.now();taps=ms-lastTap<1000?taps+1:1;lastTap=ms;i
 logo.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();logo.click()}}
 window.addEventListener('resize',()=>{if(active)resize()})
 function day(){return new Date(Date.now()+32400000).toISOString().slice(0,10)}
-let state={},key='udo036.'+(demo?'demo':'live')
+let state={},key='udo036.live'
 try{state=JSON.parse(localStorage.getItem(key))||{}}catch{}
 function reset(){if(state.day!==day())state={day:day(),n:0}}
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
@@ -339,21 +339,14 @@ function dive(d){
  reset()
  seen=Number(d?.distance)||0
  meter.style.cursor=seen>=5?'pointer':''
- if(seen>=5&&!demo&&!state.deep&&!document.hidden){
+ if(seen>=5&&!state.deep&&!document.hidden){
  const attempt=()=>{if(seen>=5&&!meter.closest('section').hidden&&!once('deep','오늘의 수중 시야 '+seen+'m')&&(active||document.querySelector('main').inert)&&!state.deep)setTimeout(attempt,800)}
  setTimeout(attempt,700)
  }
 }
-meter.tabIndex=0;meter.setAttribute("role","button");meter.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();meter.click()}};meter.onclick=()=>{if(seen>=5)play('deep',(demo?'체험 시야 ':'오늘의 수중 시야 ')+seen+'m',true)}
+meter.tabIndex=0;meter.setAttribute("role","button");meter.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();meter.click()}};meter.onclick=()=>{if(seen>=5)play('deep','오늘의 수중 시야 '+seen+'m',true)}
 window.udoDive036=dive
-if(demo){
- const deck=document.createElement('div');deck.id='deck'
- document.querySelector('footer').before(deck);deck.innerHTML='<b>비밀 항차 · 효과 체험</b><br>'
- for(const [k,v] of Object.entries({deep:'5m 해저 여행',captain:'로고 5번',sub:'3회 방문',gold:'황금 물고기',treasure:'보물상자',rain:'우비 물고기',fool:'만우절',newyear:'새해',seol:'설날',moon:'한가위',xmas:'크리스마스'})){
- const b=document.createElement('button');b.textContent=v;b.onclick=()=>play(k,k==='deep'?'체험 시야 5m':'',true);deck.append(b)
- }
- dive({distance:5});setTimeout(()=>play('deep','체험 시야 5m'),650)
-}else{
+{
  const extra=async()=>{
  try{
  const {URL,KEY}=await import('./config.js')
@@ -372,7 +365,7 @@ if(demo){
 }
 })()
 </script><script type="module">
-import {mount} from './content038.js'
+import {mount} from './content038.js?v=041'
 const api={async rpc(fn,params){const {URL,KEY}=await import('./config.js');let r=await fetch(URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(params),cache:'no-store',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();return {data:await r.json()}}}
 for(const [i,k] of [[0,'gallery'],[3,'review']]){
  let refresh;const tab=document.querySelectorAll('nav button')[i]

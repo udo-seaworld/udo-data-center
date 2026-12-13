@@ -15,7 +15,7 @@ export function view(host,db,pref){
  let row=document.createElement('p'),bar=document.createElement('progress');bar.max=data.votes;bar.value=count;bar.style='width:42%;accent-color:#69e4d0'
  row.append(t+'　',bar,'　'+count+'표');list.append(row)}
  if(pref)list.append(document.createElement('hr'))
- }catch{list.textContent='조회 실패 · 038 설치와 권한을 확인하세요.'}
+ }catch{list.textContent='집계를 불러오지 못했습니다. 로그인 상태와 권한을 확인하세요.'}
  }
  m.onchange=host.querySelector('button').onclick=load;load()
  const timer=setInterval(()=>{if(!host.isConnected)clearInterval(timer);else if(!document.hidden)load()},15000)

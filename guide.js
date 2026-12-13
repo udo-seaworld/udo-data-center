@@ -1,7 +1,7 @@
 const slots=['09:00','09:45','10:30','11:15','12:00','12:45','13:30','14:15','15:00','15:45','16:30']
 const local=t=>new Date(t+32400000).toISOString().slice(0,16)
-export function guide(root,db,example=false){
-const now=()=>example?Date.parse('2026-12-12T14:21:00+09:00'):Date.now()
+export function guide(root,db){
+const now=()=>Date.now()
 const date=n=>local(now()+86400000*n).slice(0,10)
 let base=date(0)
 const dayLabel=n=>{const s=date(n);return (n?'명일':'금일')+' '+Number(s.slice(5,7))+'월 '+Number(s.slice(-2))+'일('+ '일월화수목금토'[new Date(s).getUTCDay()]+')'}
@@ -46,12 +46,12 @@ app.innerHTML=`<style>
 </style>
 <div class="modes"><button data-normal>일반 안내</button><button data-alert>결항 및 상가 안내</button></div>
 <details class="group" data-holidays><summary>기념일 인사 · 매년 자정 00:00</summary>
-<small>한국시간 · 직원 공통 · ON이면 해당일에 인사말과 테마가 가이드 페이지에 공개됩니다. 카톡은 발송되지 않으며 자정에 시험 기록만 생성됩니다. 항차 시험 중지와 별개로 작동합니다. 설날·추석은 2050년까지 반영됩니다.</small>
+<small>기념일에 인사말과 테마를 가이드 페이지에 공개합니다. 카카오톡 인사는 직접 공유하세요. 설날·추석은 2050년까지 등록되어 있습니다.</small>
 <div data-cards></div><small data-hmsg role="status"></small></details>
-<details class="group" data-plan><summary>예약 메시지 준비 · 서버 시간 설정</summary>
-<small>한국시간 · 모든 직원 공통 · 현재 카카오 자동 발송 미연결</small>
+<details class="group" data-plan><summary>항차 공개 및 안내문 작성 시간</summary>
+<small>한국 시간 기준으로 안내문을 작성해 보관합니다. 카카오톡은 직원이 직접 공유합니다.</small>
 <div class="days"><label>금일 항차<input type="time" value="07:00"></label><label>명일 항차<input type="time" value="16:00"></label><label>시야 확인 시작<input type="time" value="10:00"></label></div><small>시야 마감 없음 · 시작 시각부터 당일 가시거리·물고기·너울이 모두 입력될 때까지 기다립니다. 첫 안내문만 하루 한 번 준비합니다.</small>
-<button data-start031>매일 시험 실행 시작 / 변경</button> <button data-stop031>시험 중지</button> <button data-read031>기록 확인</button>
+<button data-start031>매일 안내문 작성 시작·변경</button> <button data-stop031>자동 작성 중지</button> <button data-read031>작성 기록 확인</button>
 <p data-report style="white-space:pre-wrap"></p>
 <b>가이드 페이지에 항차 공개</b>
 <small>아래에서 날짜와 항차를 고르고 공개하세요. 기존 공개 목록이 교체됩니다. 결항·마감 시 해당 항차를 빼고 다시 공개하거나 전체를 내리세요.</small>
@@ -70,7 +70,7 @@ app.innerHTML=`<style>
 <div data-booking><small data-autosave></small><div class="slots"></div><div class="line"><small data-count></small><div><button data-all>전체 선택</button> <button data-none>해제</button></div></div>
 <small>잔여 좌석을 확인한 뒤 가능한 시간만 선택해 주세요.</small></div></div>
 <div class="group" data-forbook><b>성산읍 날씨와 해상 예보</b>
-<label data-citybox>성산읍 날씨 · 직접 입력 (필수)<input autocomplete="off" data-land placeholder="예시　오전 맑음, 오후 흐림"></label>
+<label data-citybox>성산읍 날씨 · 직접 입력 (필수)<input autocomplete="off" data-land placeholder="선택한 날짜의 오전·오후 날씨 입력"></label>
 <label><input type="checkbox" data-weather>제주도동부앞바다 예보 포함</label>
 <div data-weatherbox><small>카톡에는 시간대별 날씨만 표시됩니다. 풍향과 파고는 직원 확인용입니다.</small><div class="sky"></div><small data-issued></small>
 </div></div>
@@ -89,7 +89,7 @@ app.innerHTML=`<style>
 <label>결항 범위<select data-scope><option>전 항차</option><option>오전 항차</option><option>오후 항차</option><option>일부 항차</option></select></label>
 <div class="slots" data-cslots></div></div>
 <div class="period" data-period><label>상가 시작일<input type="date" data-from></label><label>종료일 포함<input type="date" data-to></label></div>
-<label>사유<input data-cause placeholder="예시　기상 악화, 선박 정기 점검"></label>
+<label>사유<input data-cause placeholder="결항 또는 상가 사유 입력"></label>
 <label>추가 전달사항<textarea data-extra rows="3" placeholder="예약 변경 방법, 운항 재개 일정 등"></textarea></label>
 <label>마무리 인사<input data-sorry></label>
 <small>직원이 확인한 내용을 입력해 주세요. 실제 예약과 운항 상태는 변경되지 않습니다.</small></div>
@@ -98,9 +98,9 @@ app.innerHTML=`<style>
 <label>첫 문장 · {날짜}는 선택일로 바뀝니다<textarea data-intro rows="2">{날짜} 우도잠수함 예약 가능 시간입니다.</textarea></label>
 <label>마무리 인사<input data-bye value="오늘도 기분 좋은 하루 보내세요 🌊"></label>
 <label>시야 안내<textarea data-end rows="2">수중 시야는 운항부에서 업데이트하는 대로 안내드리겠습니다.</textarea></label>
-<button data-future>자동 발송 예정 문구 보기</button><small data-futuretext hidden>시야는 운항부에서 업데이트하는 대로 자동 발송해 드리겠습니다.</small><small>자동 발송 연동 전에는 직접 복사해서 전달해 주세요.</small></details>
+</details>
 </div>
-<div class="side"><div class="line"><b>카카오톡 미리보기</b><small>직원 선택 발송 · 자동 전송 없음</small></div>
+<div class="side"><div class="line"><b>카카오톡 발송 문구</b><small>공유 창에서 받는 분을 선택하세요</small></div>
 <div class="chat"><div class="chatrow"><div class="avatar">UDO</div><div><b>씨월드 우도잠수함</b><img hidden data-pic alt="현장 촬영 사진"><div class="bubble"></div></div></div></div>
 <div class="line"><small data-length></small><small data-date></small></div>
 <button data-kakao disabled style="background:#fee500;color:#191919;width:100%;font-size:16px;padding:13px">카카오톡 공유 창 열기</button>
@@ -111,8 +111,8 @@ app.innerHTML=`<style>
 <details data-settings class="group"><summary>카카오 공유 설정</summary>
 <small>현재 브라우저에 저장합니다. 앱의 JavaScript 키만 사용하세요. Admin 키 및 앱 시크릿 입력 금지.</small>
 <label>JavaScript 키<input type="text" style="-webkit-text-security:disc" autocomplete="off" data-jskey></label>
-<label>가이드 안내 페이지 · 공유 시점 기준<input readonly data-public type="url" placeholder="https://…"></label>
-<button data-enable>설정 저장 및 SDK 준비</button> <button data-clearset>설정 지우기</button></details></div></div>`
+<label>가이드 안내 페이지 주소<input readonly data-public type="url" placeholder="https://…"></label>
+<button data-enable>설정 저장 및 연결</button> <button data-clearset>설정 지우기</button></details></div></div>`
 const q=s=>app.querySelector(s),all=s=>[...app.querySelectorAll(s)]
 const el=k=>q('[data-'+k+']')
 let mode='book',normal='book'
@@ -124,7 +124,7 @@ drafts.forEach((d,i)=>{d.from=d.to=date(i)})
 const storagePrefix='udo.guide.slots.v1.'
 function restoreSlots(d,day){
  d.slotDay=day
- if(example)return
+
  try{
  const item=localStorage.getItem(storagePrefix+day)
  if(item!==null){
@@ -135,7 +135,7 @@ function restoreSlots(d,day){
 }
 function saveSlots(){
  const d=draft()
- if(!example)try{
+ try{
  localStorage.setItem(storagePrefix+d.slotDay,JSON.stringify([...d.slots]))
  d.source='이 브라우저에 자동 저장됨'
  }catch{d.source='자동 저장 실패 · 브라우저 저장 설정 확인'}
@@ -154,7 +154,7 @@ function rollover(){
  }
  old.filter(x=>!drafts.includes(x)).forEach(clearPhoto)
  n=0;sendDay.value=sendDay.min=base;prepare()
- el('report').textContent='날짜 변경 · 기록 확인을 눌러 주세요.'
+ el('report').textContent='날짜 변경 · 작성 기록 확인을 눌러 주세요.'
  el('result031').textContent=''
  water=[];events=[];w=null;sync();load()
  return true
@@ -188,8 +188,8 @@ el('file').onchange=async()=>{
  if(d===draft()){el('imgstatus').textContent='';draw()}
  }catch{if(url)URL.revokeObjectURL(url);if(d===draft()&&id===d.serial)el('imgstatus').textContent='사진을 열 수 없습니다. JPG, PNG, WebP 파일을 확인해 주세요.'}
 }
-if(example){draft().slots=new Set(slots.slice(8,11));drafts[1].slots=new Set(slots.slice(1,5))}
-el('future').onclick=()=>{el('futuretext').hidden=!el('futuretext').hidden}
+
+
 const days=all('.days button')
 days.forEach((b,i)=>{b.textContent=dayLabel(i);b.onclick=()=>{n=i;sync()}})
 for(const t of slots){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(rollover())return;const a=draft().slots;a.has(t)?a.delete(t):a.add(t);saveSlots()};el('booking').querySelector('.slots').append(b)}
@@ -288,7 +288,7 @@ const requestDay=base;busy=true;el('reload').disabled=true;sync()
 const results=await Promise.allSettled([
 db.rpc('udo_weather_home_025'),
 ... [0,1].map(i=>db.rpc('udo_workspace_action',{p_action:'list',p_day:date(i),p_kind:null,p_doc:null})),
-db.from('udo_ops_feed03').select('id,title,begins,ends').eq('kind','event').lte('begins',date(1)).gte('ends',date(0)).order('begins'),drafts.some(d=>!d.source)&&!example?db.rpc('udo_plan031_staff',{op:'read'}):null])
+db.from('udo_ops_feed03').select('id,title,begins,ends').eq('kind','event').lte('begins',date(1)).gte('ends',date(0)).order('begins'),drafts.some(d=>!d.source)?db.rpc('udo_plan031_staff',{op:'read'}):null])
 if(!app.isConnected)return
 const get=i=>results[i].value?.error?null:results[i].value?.data
 if(requestDay!==base){busy=false;load();return}
@@ -320,15 +320,15 @@ function storeSettings(){
  let url
  try{url=new URL(raw);if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||/dashboard|admin|supabase\.co/i.test(url.href))throw Error()}catch{msg('계정 정보나 쿼리 없는 공개 HTTPS 안내 주소를 입력해 주세요.');return}
  if(window.Kakao?.isInitialized()&&candidate!==key){msg('키를 변경하려면 설정을 지우고 새로고침해 주세요.');return}
- key=candidate;publicUrl=url.href;ready=false;pending=true;state='SDK 로드 중';syncShare()
- const fail=()=>{pending=false;state='연결 확인 필요';syncShare();msg('SDK를 불러오지 못했습니다. 네트워크와 키를 확인해 주세요.')}
+ key=candidate;publicUrl=url.href;ready=false;pending=true;state='카카오톡 연결 중';syncShare()
+ const fail=()=>{pending=false;state='연결 확인 필요';syncShare();msg('카카오톡 연결 실패 · 인터넷과 공유 설정을 확인하세요.')}
  const init=()=>{try{
  const api=window.Kakao
  if(!api.isInitialized())api.init(key)
  if(!api.isInitialized()||!api.Share?.sendDefault)throw Error()
- pending=false;ready=true;state='공유 창 열기 준비'
+ pending=false;ready=true;state='공유 가능'
  try{localStorage.setItem('udo.kakao.share',JSON.stringify([key,publicUrl]))}catch{}
- el('settings').open=false;msg('첫 시험은 나와의 채팅을 선택하세요.');syncShare()
+ el('settings').open=false;msg('받는 분과 안내 내용을 확인한 뒤 공유하세요.');syncShare()
  }catch{fail()}}
  if(window.Kakao)return init()
  const script=document.createElement('script')
@@ -379,7 +379,7 @@ async function cards034(){
  card.innerHTML='<div class="line"><b></b><label><input type="checkbox"><span></span></label></div><small></small><textarea rows="6" maxlength="200"></textarea><button>설정 저장</button> <button>문구 복사</button><small role="status"></small>'
  const [on,body]=card.querySelectorAll('input,textarea'),[save,copy]=card.querySelectorAll('button'),note=card.lastChild
  card.querySelector('b').textContent=labels034[item.code]
- card.querySelector('small').textContent=(item.day?'다음 기념일 '+item.day:'달력 갱신 필요')+(item.last?' · 최근 시험 '+item.last:'')
+ card.querySelector('small').textContent=(item.day?'다음 기념일 '+item.day:'달력 갱신 필요')+(item.last?' · 최근 기록 '+item.last:'')
  body.value=item.body;on.checked=item.enabled
  function show(){card.querySelector('span').textContent=on.checked?'ON':'OFF'}
  show()
@@ -391,13 +391,13 @@ async function cards034(){
  try{
  const r=await db.rpc('udo_greetings034',{p_code:item.code,p_on:on.checked,p_body:body.value.trim()})
  if(r.error)throw r.error
- note.textContent=on.checked?'ON 저장 · 기념일 공개 및 자정 시험 기록':'OFF 저장 · 시험 중지'
+ note.textContent=on.checked?'기념일 공개 설정 완료':'기념일 공개 해제'
  }catch{note.textContent='저장 실패 · 다시 확인하세요.'}
  finally{save.disabled=on.disabled=body.disabled=false}
  }
  host.append(card)
  }
- }catch{el('hmsg').textContent='034 SQL 적용과 직원 권한을 확인하고 다시 열어 주세요.'}
+ }catch{el('hmsg').textContent='기념일 정보를 불러오지 못했습니다. 직원 권한을 확인하세요.'}
 }
 el('holidays').ontoggle=()=>{if(el('holidays').open)cards034()}
 const clock=all('[data-plan] input[type=time]')
@@ -420,10 +420,10 @@ async function plan(op,args=null,target=null){
  const status=el('result031')
  try{
  const {data:r,error}=await db.rpc('udo_plan031_staff',{op,args,target})
- if(error||!r?.times)throw error||Error('031 SQL 적용 확인 필요')
+ if(error||!r?.times)throw error||Error('안내문 설정을 불러오지 못했습니다.')
  if(op==='read'||op==='save')clock.forEach((c,i)=>c.value=r.times[[0,3,1][i]])
- el('report').textContent=[r.active?'시험 실행 중 · 카톡 미발송':'시험 중지 · 카톡 미발송','금일 공개  '+(r.today?.join(' · ')||'없음'),'명일 공개  '+(r.tomorrow?.join(' · ')||'없음'),...(r.runs||[]).map(x=>x.at_kst.slice(5,16).replace('T',' ')+' '+x.body)].join('\n')
- status.textContent=op==='publish'?target+' 공개 내용 변경 완료':op==='save'?'시간 저장 완료 · 실제 전송 없음':'설정 확인 완료'
+ el('report').textContent=[r.active?'자동 작성 중 · 발송은 직접 공유':'자동 작성 중지 · 발송은 직접 공유','금일 공개  '+(r.today?.join(' · ')||'없음'),'명일 공개  '+(r.tomorrow?.join(' · ')||'없음'),...(r.runs||[]).map(x=>x.at_kst.slice(5,16).replace('T',' ')+' '+x.body)].join('\n')
+ status.textContent=op==='publish'?target+' 공개 내용 변경 완료':op==='save'?'시간 저장 완료 · 카카오톡은 직접 공유':'설정 확인 완료'
  prepare()
  }catch(e){status.textContent='설정 확인 필요 · '+e.message}finally{working=false}
 }

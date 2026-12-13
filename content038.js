@@ -84,7 +84,7 @@ export function mount(root,db,k,admin=true){
  rows.slice(0,size).forEach(r=>draw(r,extras[r.id]))
  if(page)pager.append(btn('이전',()=>{page--;load()}))
  if(rows.length>size)pager.append(btn('다음',()=>{page++;load()}))
- }catch(e){if(seq===id){cache='';list.textContent=admin?'조회 실패 · 권한 및 038 SQL 설치를 확인하세요.':'자료를 불러오지 못했습니다.';pager.replaceChildren(btn('다시 시도',load))}}
+ }catch(e){if(seq===id){cache='';list.textContent=admin?'조회하지 못했습니다. 로그인 상태와 권한을 확인하세요.':'자료를 불러오지 못했습니다.';pager.replaceChildren(btn('다시 시도',load))}}
  }
  load()
  const timer=setInterval(()=>{if(!box.isConnected)clearInterval(timer);else if(!document.hidden&&box.getClientRects().length)load()},admin?10000:30000)
