@@ -3,7 +3,7 @@ const local=t=>new Date(t+32400000).toISOString().slice(0,16)
 export function guide(root,db,example=false){
 const now=()=>example?Date.parse('2026-12-12T14:21:00+09:00'):Date.now()
 const date=n=>local(now()+86400000*n).slice(0,10)
-const base=date(0)
+let base=date(0)
 const dayLabel=n=>{const s=date(n);return (n?'명일':'금일')+' '+Number(s.slice(5,7))+'월 '+Number(s.slice(-2))+'일('+ '일월화수목금토'[new Date(s).getUTCDay()]+')'}
 const app=document.createElement('div');root.replaceChildren(app);app.className='guide26'
 app.innerHTML=`<style>
@@ -64,7 +64,7 @@ app.innerHTML=`<style>
 <div class="group"><div class="line"><b>안내 기준일</b><button data-reload>자료 새로고침</button></div>
 <div class="days"><button></button><button></button></div>
 <div class="sub"><button data-book>예약 가능한 시간</button><button data-sight>시야 및 추가 전달사항</button></div>
-<div data-booking><div class="slots"></div><div class="line"><small data-count></small><div><button data-all>전체 선택</button> <button data-none>해제</button></div></div>
+<div data-booking><small data-autosave></small><div class="slots"></div><div class="line"><small data-count></small><div><button data-all>전체 선택</button> <button data-none>해제</button></div></div>
 <small>잔여 좌석을 확인한 뒤 가능한 시간만 선택해 주세요.</small></div></div>
 <div class="group" data-forbook><b>성산읍 날씨와 해상 예보</b>
 <label data-citybox>성산읍 날씨 · 직접 입력 (필수)<input autocomplete="off" data-land placeholder="예시　오전 맑음, 오후 흐림"></label>
@@ -114,9 +114,48 @@ const q=s=>app.querySelector(s),all=s=>[...app.querySelectorAll(s)]
 const el=k=>q('[data-'+k+']')
 let mode='book',normal='book'
 let n=0,busy=false,w=null,water=[],events=[],failed={},rendered=''
-const drafts=[0,1].map(()=>({slots:new Set(),weather:true,water:true,land:'',swell:'',fish:'',off:new Set(),photo:null,sign:'즐거운 바다 여행 되세요 🌊',kind:'결항',scope:'전 항차',cancel:new Set(),notice:{결항:{cause:'',extra:'',sorry:'이용에 불편을 드려 죄송합니다.'},상가:{cause:'',extra:'',sorry:'더 좋은 모습으로 찾아뵙겠습니다. 감사합니다.'}}}))
+const blank=()=>({slots:new Set(),weather:true,water:true,land:'',swell:'',fish:'',off:new Set(),photo:null,sign:'즐거운 바다 여행 되세요 🌊',kind:'결항',scope:'전 항차',cancel:new Set(),notice:{결항:{cause:'',extra:'',sorry:'이용에 불편을 드려 죄송합니다.'},상가:{cause:'',extra:'',sorry:'더 좋은 모습으로 찾아뵙겠습니다. 감사합니다.'}}})
+const drafts=[blank(),blank()]
 const draft=()=>drafts[n]
 drafts.forEach((d,i)=>{d.from=d.to=date(i)})
+const storagePrefix='udo.guide.slots.v1.'
+function restoreSlots(d,day){
+ d.slotDay=day
+ if(example)return
+ try{
+ const item=localStorage.getItem(storagePrefix+day)
+ if(item!==null){
+ const saved=JSON.parse(item)
+ if(Array.isArray(saved)){d.slots=new Set(slots.filter(t=>saved.includes(t)));d.source='이 브라우저에서 복원'}
+ }
+ }catch{d.source='저장 공간을 확인하세요'}
+}
+function saveSlots(){
+ const d=draft()
+ if(!example)try{
+ localStorage.setItem(storagePrefix+d.slotDay,JSON.stringify([...d.slots]))
+ d.source='이 브라우저에 자동 저장됨'
+ }catch{d.source='자동 저장 실패 · 브라우저 저장 설정 확인'}
+ draw()
+}
+drafts.forEach((d,i)=>restoreSlots(d,date(i)))
+function rollover(){
+ if(base===date(0)||!app.isConnected)return false
+ const old=drafts.slice()
+ base=date(0)
+ for(let i=0;i<2;i++){
+ const key=date(i)
+ drafts[i]=old.find(x=>x.slotDay===key)||blank()
+ if(!drafts[i].slotDay){drafts[i].from=drafts[i].to=key;restoreSlots(drafts[i],key)}
+ days[i].textContent=dayLabel(i)
+ }
+ old.filter(x=>!drafts.includes(x)).forEach(clearPhoto)
+ n=0;sendDay.value=sendDay.min=base;prepare()
+ el('report').textContent='날짜 변경 · 기록 확인을 눌러 주세요.'
+ el('result031').textContent=''
+ water=[];events=[];w=null;sync();load()
+ return true
+}
 const cancelButtons=[]
 for(const t of slots){
  const b=document.createElement('button');b.textContent=t
@@ -150,9 +189,9 @@ if(example){draft().slots=new Set(slots.slice(8,11));drafts[1].slots=new Set(slo
 el('future').onclick=()=>{el('futuretext').hidden=!el('futuretext').hidden}
 const days=all('.days button')
 days.forEach((b,i)=>{b.textContent=dayLabel(i);b.onclick=()=>{n=i;sync()}})
-for(const t of slots){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{const a=draft().slots;a.has(t)?a.delete(t):a.add(t);draw()};el('booking').querySelector('.slots').append(b)}
-el('all').onclick=()=>{draft().slots=new Set(slots);draw()}
-el('none').onclick=()=>{draft().slots.clear();draw()}
+for(const t of slots){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(rollover())return;const a=draft().slots;a.has(t)?a.delete(t):a.add(t);saveSlots()};el('booking').querySelector('.slots').append(b)}
+el('all').onclick=()=>{if(rollover())return;draft().slots=new Set(slots);saveSlots()}
+el('none').onclick=()=>{if(rollover())return;draft().slots.clear();saveSlots()}
 for(const k of ['weather','water','land','swell','fish','intro','bye','end'])el(k).oninput=()=>{if(k in draft())draft()[k]=el(k).type==='checkbox'?el(k).checked:el(k).value;draw()}
 function sync(){
 const d=draft()
@@ -185,6 +224,7 @@ if(!pic.hidden){if(pic.src!==d.photo.url)pic.src=d.photo.url}else pic.removeAttr
 el('filename').textContent=d.photo?.name||'선택한 사진 없음';el('remove').hidden=!d.photo
 days.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)))
 all('[data-booking] .slots button').forEach(b=>b.setAttribute('aria-pressed',String(d.slots.has(b.textContent))))
+el('autosave').textContent=d.slotDay+' · '+(d.source||'선택하면 이 브라우저에 자동 저장')+' · 항차 공개는 별도'
 el('count').textContent=times.length+'개 항차 선택'
 const f=w?.forecast,stamp=Date.parse(f?.issued_at),ms=now()
 const valid=f?.region==='12B10301'&&stamp<=ms&&ms-stamp<=43200000&&w?.forecast_log?.success===true&&Date.parse(f.collected_at)<=ms&&ms-Date.parse(f.collected_at)<=5400000
@@ -241,13 +281,19 @@ catch{const t=el('fallback');t.hidden=false;t.value=rendered;t.focus();t.select(
 }
 async function load(){
 if(busy||!app.isConnected)return
-busy=true;el('reload').disabled=true;sync()
+const requestDay=base;busy=true;el('reload').disabled=true;sync()
 const results=await Promise.allSettled([
 db.rpc('udo_weather_home_025'),
 ... [0,1].map(i=>db.rpc('udo_workspace_action',{p_action:'list',p_day:date(i),p_kind:null,p_doc:null})),
-db.from('udo_ops_feed03').select('id,title,begins,ends').eq('kind','event').lte('begins',date(1)).gte('ends',date(0)).order('begins')])
+db.from('udo_ops_feed03').select('id,title,begins,ends').eq('kind','event').lte('begins',date(1)).gte('ends',date(0)).order('begins'),drafts.some(d=>!d.source)&&!example?db.rpc('udo_plan031_staff',{op:'read'}):null])
 if(!app.isConnected)return
 const get=i=>results[i].value?.error?null:results[i].value?.data
+if(requestDay!==base){busy=false;load();return}
+const planData=get(4)
+drafts.forEach((d,i)=>{
+ const published=planData?.[i?'tomorrow':'today']
+ if(!d.source&&Array.isArray(published)){d.slots=new Set(slots.filter(t=>published.includes(t)));d.source='공개 목록에서 불러옴'}
+})
 w=get(0);water=[...(get(1)||[]),...(get(2)||[])]
 drafts.forEach((d,i)=>{d.swell=water.find(r=>r.kind==='water'&&r.day===date(i))?.doc?.swell||''})
 events=(get(3)||[]).filter(x=>/^\[현장\]\s*\S/.test(x.title)).map(x=>({...x,title:x.title.replace(/^\[현장\]\s*/, '')}))
@@ -352,7 +398,10 @@ for(const hide of [true,false])el(hide?'hide031':'put031').onclick=()=>{
  if(confirm(date(n)+' '+(hide?'전체 항차를 내릴까요?':list.join(' · ')+' 로 공개 목록을 교체할까요?')))plan('publish',list,date(n))
 }
 load()
-const timer=setInterval(()=>{if(!document.hidden)load()},60000)
-const observer=new MutationObserver(()=>{if(!app.isConnected){clearInterval(timer);drafts.forEach(clearPhoto);observer.disconnect()}})
-observer.observe(document.body,{childList:true})
+const timer=setInterval(()=>{if(!document.hidden&&!rollover())load()},60000)
+const midnight=setInterval(rollover,1000)
+document.addEventListener('visibilitychange',rollover)
+app.addEventListener('click',e=>{if(rollover()){e.preventDefault();e.stopImmediatePropagation()}},true)
+const observer=new MutationObserver(()=>{if(!app.isConnected){clearInterval(timer);clearInterval(midnight);document.removeEventListener("visibilitychange",rollover);drafts.forEach(clearPhoto);observer.disconnect()}})
+observer.observe(document.body,{childList:true,subtree:true})
 }
