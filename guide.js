@@ -47,7 +47,7 @@ app.innerHTML=`<style>
 <div class="modes"><button data-normal>일반 안내</button><button data-alert>결항 및 상가 안내</button></div>
 <details class="group" data-plan><summary>예약 메시지 준비 · 서버 시간 설정</summary>
 <small>한국시간 · 모든 직원 공통 · 현재 카카오 자동 발송 미연결</small>
-<div class="days"><label>금일 항차<input type="time" value="07:00"></label><label>명일 항차<input type="time" value="16:00"></label><label>금일 시야 시작<input type="time" value="10:00"></label><label>시야 마감<input type="time" value="10:20"></label></div>
+<div class="days"><label>금일 항차<input type="time" value="07:00"></label><label>명일 항차<input type="time" value="16:00"></label><label>시야 확인 시작<input type="time" value="10:00"></label></div><small>시야 마감 없음 · 시작 시각부터 당일 가시거리·물고기·너울이 모두 입력될 때까지 기다립니다. 첫 안내문만 하루 한 번 준비합니다.</small>
 <button data-start031>매일 시험 실행 시작 / 변경</button> <button data-stop031>시험 중지</button> <button data-read031>기록 확인</button>
 <p data-report style="white-space:pre-wrap"></p>
 <b>가이드 페이지에 항차 공개</b>
@@ -319,11 +319,11 @@ const clock=all('[data-plan] input[type=time]')
 const sendDay=el('sendday'),pick=el('kind031'),out=el('text031')
 sendDay.value=sendDay.min=base
 function prepare(){
- const k=pick.selectedIndex,dt=sendDay.value,tm=clock[[0,3,1][k]].value
+ const k=pick.selectedIndex,dt=sendDay.value,tm=clock[[0,2,1][k]].value
  el('copied031').textContent=''
  if(!dt||dt<date(0)||!tm){out.value='';el('when031').textContent='발송 날짜와 시간을 확인하세요.';return}
  const target=new Date(Date.parse(dt+'T00:00:00Z')+(k===2?86400000:0)).toISOString().slice(0,10)
- el('when031').textContent=dt+' '+tm+' KST'+(dt+'T'+tm<=local(now())?' · 이미 지난 시간입니다':'')
+ el('when031').textContent=k===1?'시야는 관측 완료 후 직접 공유하세요. 카톡 자체 예약은 관측값을 기다리지 않습니다.':dt+' '+tm+' KST'+(dt+'T'+tm<=local(now())?' · 이미 지난 시간입니다':'')
  out.value=target.slice(5).replace('-','월 ')+'일 우도잠수함 '+(k===1?'수중 시야와 너울을 확인해 주세요. 미등록 시 관측 대기로 표시됩니다.':'예약 가능 항차를 확인해 주세요. 예약은 필수입니다. 064-784-2333')+'\nhttps://udo-seaworld.github.io/udo-data-center/guide.html?tab='+(k===1?'sight&for=':'service&for=')+target
 }
 for(const field of [...clock,sendDay,pick])field.addEventListener('input',prepare)
@@ -336,14 +336,14 @@ async function plan(op,args=null,target=null){
  try{
  const {data:r,error}=await db.rpc('udo_plan031_staff',{op,args,target})
  if(error||!r?.times)throw error||Error('031 SQL 적용 확인 필요')
- if(op==='read'||op==='save')clock.forEach((c,i)=>c.value=r.times[[0,3,1,2][i]])
+ if(op==='read'||op==='save')clock.forEach((c,i)=>c.value=r.times[[0,3,1][i]])
  el('report').textContent=[r.active?'시험 실행 중 · 카톡 미발송':'시험 중지 · 카톡 미발송','금일 공개  '+(r.today?.join(' · ')||'없음'),'명일 공개  '+(r.tomorrow?.join(' · ')||'없음'),...(r.runs||[]).map(x=>x.at_kst.slice(5,16).replace('T',' ')+' '+x.body)].join('\n')
  status.textContent=op==='publish'?target+' 공개 내용 변경 완료':op==='save'?'시간 저장 완료 · 실제 전송 없음':'설정 확인 완료'
  prepare()
  }catch(e){status.textContent='설정 확인 필요 · '+e.message}finally{working=false}
 }
 el('plan').ontoggle=()=>{if(el('plan').open){prepare();plan('read')}}
-el('start031').onclick=()=>plan('save',[0,2,3,1].map(i=>clock[i].value))
+el('start031').onclick=()=>plan('save',[clock[0].value,clock[2].value,'23:59',clock[1].value])
 el('stop031').onclick=()=>plan('stop')
 el('read031').onclick=()=>plan('read')
 for(const hide of [true,false])el(hide?'hide031':'put031').onclick=()=>{
