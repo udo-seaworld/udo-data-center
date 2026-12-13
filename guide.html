@@ -48,7 +48,7 @@ const q=new URLSearchParams(location.search),day=q.get('day'),sent=q.get('sent')
 const today=new Date(Date.now()+32400000).toISOString().slice(0,10)
 const valid=/^20\d\d-\d\d-\d\d$/.test(day)&&/^20\d\d-\d\d-\d\dT\d\d:\d\d$/.test(sent)
 const panel=document.querySelectorAll('section')[service?2:1]
-if(valid&&service){
+if(valid&&service&&!q.has('for')){
  const label=document.createElement('p')
  label.style.cssText='font-size:14px;color:#b6d2e4'
  label.textContent=sent.slice(5).replace('T',' ')+' 공유 기준 · 실시간 정보가 아닙니다.'
@@ -74,9 +74,33 @@ function paint(d,status){
  stats[0].textContent=d?.fish||'미확인'
  stats[1].textContent=d?.swell||'미확인'
 }
+const fixed=q.get('for'),board=document.querySelectorAll('section')[2],box=document.createElement('article')
+if(!(valid&&service&&!fixed))board.querySelector('h2').after(box)
+let inFlight=false
+async function updateBoard(){
+ if(document.hidden||board.hidden||inFlight)return
+ inFlight=true
+ const dayNow=new Date(Date.now()+32400000).toISOString().slice(0,16)
+ const target=service?(fixed||day||dayNow.slice(0,10)):dayNow.slice(0,10)
+ try{
+ if(!/^20\d\d-\d\d-\d\d$/.test(target)||target<dayNow.slice(0,10)){box.textContent='지난 일정 또는 잘못된 날짜입니다.';return}
+ const {URL,KEY}=await import('./config.js')
+ const r=await fetch(URL.replace(/\/$/,'')+'/rest/v1/rpc/udo_plan031_board',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({target}),cache:'no-store',signal:AbortSignal.timeout(9000)})
+ if(!r.ok)throw Error()
+ const obj=await r.json(),list=(obj?.slots||[]).filter(t=>target>dayNow.slice(0,10)||t>dayNow.slice(11))
+ box.innerHTML='<b></b><div></div>'
+ box.firstChild.textContent=target.slice(5)+' 공개 항차'
+ box.lastChild.textContent=(list.join(' · ')||'공개된 항차 없음 · 예약실 문의')+(obj?' ('+obj.updated+' 기준)':'')
+ }catch{box.textContent='항차 조회 실패 · 예약실에 문의해 주세요.'}finally{inFlight=false}
+}
+document.querySelectorAll('nav button')[2].addEventListener('click',updateBoard)
+setInterval(updateBoard,30000)
+document.addEventListener('visibilitychange',updateBoard)
+updateBoard()
 let loading=false
 async function refresh(){
  if(loading||document.hidden||sight.hidden)return
+ if(!service&&fixed&&fixed!==new Date(Date.now()+32400000).toISOString().slice(0,10)){paint(null,'안내 당일에만 표시');return}
  loading=true
  const c=new AbortController(),timer=setTimeout(()=>c.abort(),9000)
  try{

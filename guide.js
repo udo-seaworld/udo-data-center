@@ -45,6 +45,21 @@ app.innerHTML=`<style>
 .guide26 .group{padding:14px 0}
 </style>
 <div class="modes"><button data-normal>일반 안내</button><button data-alert>결항 및 상가 안내</button></div>
+<details class="group" data-plan><summary>예약 메시지 준비 · 서버 시간 설정</summary>
+<small>한국시간 · 모든 직원 공통 · 현재 카카오 자동 발송 미연결</small>
+<div class="days"><label>금일 항차<input type="time" value="07:00"></label><label>명일 항차<input type="time" value="16:00"></label><label>금일 시야 시작<input type="time" value="10:00"></label><label>시야 마감<input type="time" value="10:20"></label></div>
+<button data-start031>매일 시험 실행 시작 / 변경</button> <button data-stop031>시험 중지</button> <button data-read031>기록 확인</button>
+<p data-report style="white-space:pre-wrap"></p>
+<b>가이드 페이지에 항차 공개</b>
+<small>아래에서 날짜와 항차를 고르고 공개하세요. 기존 공개 목록이 교체됩니다. 결항·마감 시 해당 항차를 빼고 다시 공개하거나 전체를 내리세요.</small>
+<button data-put031>선택 항차 공개</button> <button data-hide031>선택일 전체 내리기</button>
+<p data-result031 role="status"></p>
+<b>기존 단톡방 · 카톡 예약용 문구</b>
+<small>카톡 채팅방에서 예약 메시지에 붙여넣고 각 방의 날짜와 시간을 직접 지정하세요. 아래 시간은 등록용 참고값입니다. 링크에는 직원이 공개한 정보만 반영됩니다.</small>
+<label>발송일<input type="date" data-sendday></label>
+<select data-kind031><option>금일 항차</option><option>금일 시야</option><option>명일 항차</option></select>
+<p data-when031></p><textarea data-text031 readonly rows="4"></textarea><button data-copy031>예약용 문구와 링크 복사</button>
+<small data-copied031></small></details>
 <div class="cols"><div>
 <div class="group"><div class="line"><b>안내 기준일</b><button data-reload>자료 새로고침</button></div>
 <div class="days"><button></button><button></button></div>
@@ -300,6 +315,42 @@ el('native').onclick=async()=>{
 el('public').value='https://udo-seaworld.github.io/udo-data-center/guide.html';try{const pair=JSON.parse(localStorage.getItem('udo.kakao.share'));if(pair){[el('jskey').value,el('public').value]=pair;key=pair[0];storeSettings()}}catch{}
 
 el('reload').onclick=load
+const clock=all('[data-plan] input[type=time]')
+const sendDay=el('sendday'),pick=el('kind031'),out=el('text031')
+sendDay.value=sendDay.min=base
+function prepare(){
+ const k=pick.selectedIndex,dt=sendDay.value,tm=clock[[0,3,1][k]].value
+ el('copied031').textContent=''
+ if(!dt||dt<date(0)||!tm){out.value='';el('when031').textContent='발송 날짜와 시간을 확인하세요.';return}
+ const target=new Date(Date.parse(dt+'T00:00:00Z')+(k===2?86400000:0)).toISOString().slice(0,10)
+ el('when031').textContent=dt+' '+tm+' KST'+(dt+'T'+tm<=local(now())?' · 이미 지난 시간입니다':'')
+ out.value=target.slice(5).replace('-','월 ')+'일 우도잠수함 '+(k===1?'수중 시야와 너울을 확인해 주세요. 미등록 시 관측 대기로 표시됩니다.':'예약 가능 항차를 확인해 주세요. 예약은 필수입니다. 064-784-2333')+'\nhttps://udo-seaworld.github.io/udo-data-center/guide.html?tab='+(k===1?'sight&for=':'service&for=')+target
+}
+for(const field of [...clock,sendDay,pick])field.addEventListener('input',prepare)
+el('copy031').onclick=async()=>{prepare();if(!out.value||el('when031').textContent.includes('지난'))return;try{await navigator.clipboard.writeText(out.value);el('copied031').textContent='복사 완료 · 카톡에서 예약을 완료하세요.'}catch{out.select();el('copied031').textContent='선택된 문구를 복사하세요.'}}
+let working=false
+async function plan(op,args=null,target=null){
+ if(working)return
+ working=true
+ const status=el('result031')
+ try{
+ const {data:r,error}=await db.rpc('udo_plan031_staff',{op,args,target})
+ if(error||!r?.times)throw error||Error('031 SQL 적용 확인 필요')
+ if(op==='read'||op==='save')clock.forEach((c,i)=>c.value=r.times[[0,3,1,2][i]])
+ el('report').textContent=[r.active?'시험 실행 중 · 카톡 미발송':'시험 중지 · 카톡 미발송','금일 공개  '+(r.today?.join(' · ')||'없음'),'명일 공개  '+(r.tomorrow?.join(' · ')||'없음'),...(r.runs||[]).map(x=>x.at_kst.slice(5,16).replace('T',' ')+' '+x.body)].join('\n')
+ status.textContent=op==='publish'?target+' 공개 내용 변경 완료':op==='save'?'시간 저장 완료 · 실제 전송 없음':'설정 확인 완료'
+ prepare()
+ }catch(e){status.textContent='설정 확인 필요 · '+e.message}finally{working=false}
+}
+el('plan').ontoggle=()=>{if(el('plan').open){prepare();plan('read')}}
+el('start031').onclick=()=>plan('save',[0,2,3,1].map(i=>clock[i].value))
+el('stop031').onclick=()=>plan('stop')
+el('read031').onclick=()=>plan('read')
+for(const hide of [true,false])el(hide?'hide031':'put031').onclick=()=>{
+ const list=hide?[]:[...draft().slots].sort()
+ if(base!==date(0)||mode!=='book'||(!hide&&!list.length)){el('result031').textContent='오늘 화면에서 예약 가능한 시간 탭과 항차를 확인하세요.';return}
+ if(confirm(date(n)+' '+(hide?'전체 항차를 내릴까요?':list.join(' · ')+' 로 공개 목록을 교체할까요?')))plan('publish',list,date(n))
+}
 load()
 const timer=setInterval(()=>{if(!document.hidden)load()},60000)
 const observer=new MutationObserver(()=>{if(!app.isConnected){clearInterval(timer);drafts.forEach(clearPhoto);observer.disconnect()}})
