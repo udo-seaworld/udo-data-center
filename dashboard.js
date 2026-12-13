@@ -1,7 +1,7 @@
-import {studio} from './studio042.js'
+import {studio} from './studio042.js?v=0421'
 import {renderExtra} from './extra.js?v=0101';
-import {feedPage,renderWorkspace,renderHome,workspaceMenus} from './workspace.js?v=041';
-import {renderTourism} from './tourism.js?v=041';
+import {feedPage,renderWorkspace,renderHome,workspaceMenus} from './workspace.js?v=0421';
+import {renderTourism} from './tourism.js?v=0421';
 import {renderMemo} from './memo.js?v=0101';
 import {renderBuilder} from "./page-builder.js?v=091";
 import {db,profile} from './auth.js';
@@ -28,16 +28,16 @@ if(['고객 콘텐츠','이벤트 페이지·QR'].includes(name)){
  const host=document.createElement('div');$('#detail').append(host)
  if(name==='고객 콘텐츠'){
  studio(host,db,show)
- }else import('./events040.js?v=041').then(m=>m.events(host,db)).catch(()=>host.textContent='행사 화면을 열 수 없습니다. 다시 접속해 주세요.')
+ }else import('./events040.js?v=0421').then(m=>m.events(host,db)).catch(()=>host.textContent='행사 화면을 열 수 없습니다. 다시 접속해 주세요.')
  return
 }
 if(['모바일 해저 탐험증','희망 항차 선호도'].includes(name.trim())){
  const top=document.createElement('div'),body=document.createElement('div');$('#detail').append(top,body)
  const pref=name.trim()==='희망 항차 선호도'
  if(pref)renderWorkspace(body,'preference')
- import('./votes038.js?v=041').then(m=>m.view(top,db,pref)).catch(()=>top.textContent='월간 집계를 불러오지 못했습니다.');return}
-if(isGuide){const host=document.createElement('div');$('#detail').append(host);import('./guide.js?v=041').then(m=>{if(host.isConnected)m.guide(host,db)}).catch(()=>host.textContent='안내문 화면을 열 수 없습니다.');return;}
-if(['갤러리 관리','고객 리뷰 관리'].includes(name.trim())&&!(name.trim()==='고객 리뷰 관리'&&viewer037)){const host=document.createElement('div');$('#detail').append(host);import('./content038.js?v=041').then(m=>{if(host.isConnected)m.mount(host,db,name.trim()==='갤러리 관리'?'gallery':'review')}).catch(()=>host.textContent='목록을 불러오지 못했습니다. 다시 접속해 주세요.');return;}
+ import('./votes038.js?v=0421').then(m=>m.view(top,db,pref)).catch(()=>top.textContent='월간 집계를 불러오지 못했습니다.');return}
+if(isGuide){const host=document.createElement('div');$('#detail').append(host);import('./guide.js?v=0421').then(m=>{if(host.isConnected)m.guide(host,db)}).catch(()=>host.textContent='안내문 화면을 열 수 없습니다.');return;}
+if(['갤러리 관리','고객 리뷰 관리'].includes(name.trim())&&!(name.trim()==='고객 리뷰 관리'&&viewer037)){const host=document.createElement('div');$('#detail').append(host);import('./content038.js?v=0421').then(m=>{if(host.isConnected)m.mount(host,db,name.trim()==='갤러리 관리'?'gallery':'review')}).catch(()=>host.textContent='목록을 불러오지 못했습니다. 다시 접속해 주세요.');return;}
 if(['고객 리뷰 관리' ,'콘텐츠 제작 현황'].includes(name.trim())){feedPage($('#detail'),name.trim());return;}if(name===menus[0]){const detail=$("#detail");renderHome(detail,show);const home=detail.querySelector("#seaHome");import("./weather-home.js?v=010254").then(m=>{if(home.isConnected)closeWeather=m.start(home,db,show)}).catch(()=>{home.textContent="관측 요약을 열 수 없습니다."});return;}if(['고객 리뷰 관리','콘텐츠 제작 현황','통계 및 보고서','이용객 및 예약 경로 기록'].includes(name)){renderExtra($('#detail'),name).catch(e=>$('#detail').textContent=e.message);return;}if(name.trim()==='기상 및 해상 환경'){
  const host=document.createElement('div');
  $('#detail').append(host);

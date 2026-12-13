@@ -1,4 +1,4 @@
-import {makeQR} from './qr039.js'
+import {makeQR} from './qr039.js?v=0421'
 function add(p,t,s){const a=document.createElement(t);if(s!=null)a.textContent=s;p.append(a);return a}
 function btn(p,t,f){const a=add(p,'button',t);a.type='button';a.onclick=f;return a}
 const groups=['행사·제휴','고객 체험','혜택 설정','현장 처리']

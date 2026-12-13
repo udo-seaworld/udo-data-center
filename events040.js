@@ -1,4 +1,4 @@
-import {makeQR} from './qr039.js'
+import {makeQR} from './qr039.js?v=0421'
 const el=(tag,s)=>{const x=document.createElement(tag);if(s!=null)x.textContent=s;return x}
 function button(s,f){const b=el('button',s);b.type='button';b.onclick=f;return b}
 const today=()=>new Date(Date.now()+32400000).toISOString().slice(0,10)
