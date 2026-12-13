@@ -45,6 +45,9 @@ app.innerHTML=`<style>
 .guide26 .group{padding:14px 0}
 </style>
 <div class="modes"><button data-normal>일반 안내</button><button data-alert>결항 및 상가 안내</button></div>
+<details class="group" data-holidays><summary>기념일 인사 · 매년 자정 00:00</summary>
+<small>한국시간 · 직원 공통 · ON이면 해당일에 인사말과 테마가 가이드 페이지에 공개됩니다. 카톡은 발송되지 않으며 자정에 시험 기록만 생성됩니다. 항차 시험 중지와 별개로 작동합니다. 설날·추석은 2050년까지 반영됩니다.</small>
+<div data-cards></div><small data-hmsg role="status"></small></details>
 <details class="group" data-plan><summary>예약 메시지 준비 · 서버 시간 설정</summary>
 <small>한국시간 · 모든 직원 공통 · 현재 카카오 자동 발송 미연결</small>
 <div class="days"><label>금일 항차<input type="time" value="07:00"></label><label>명일 항차<input type="time" value="16:00"></label><label>시야 확인 시작<input type="time" value="10:00"></label></div><small>시야 마감 없음 · 시작 시각부터 당일 가시거리·물고기·너울이 모두 입력될 때까지 기다립니다. 첫 안내문만 하루 한 번 준비합니다.</small>
@@ -361,6 +364,42 @@ el('native').onclick=async()=>{
 el('public').value='https://udo-seaworld.github.io/udo-data-center/guide.html';try{const pair=JSON.parse(localStorage.getItem('udo.kakao.share'));if(pair){[el('jskey').value,el('public').value]=pair;key=pair[0];storeSettings()}}catch{}
 
 el('reload').onclick=load
+const labels034={newyear:'☀️ 1월 1일',seol:'🧧 설날',moon:'🌕 추석',xmas:'🎄 크리스마스'}
+async function cards034(){
+ const host=el('cards')
+ if(host.children.length)return
+ el('hmsg').textContent='불러오는 중…'
+ try{
+ const {data,error}=await db.rpc('udo_greetings034',{})
+ if(error||!Array.isArray(data))throw Error()
+ el('hmsg').textContent=''
+ for(const item of data){
+ const card=document.createElement('div')
+ card.className='group'
+ card.innerHTML='<div class="line"><b></b><label><input type="checkbox"><span></span></label></div><small></small><textarea rows="6" maxlength="200"></textarea><button>설정 저장</button> <button>문구 복사</button><small role="status"></small>'
+ const [on,body]=card.querySelectorAll('input,textarea'),[save,copy]=card.querySelectorAll('button'),note=card.lastChild
+ card.querySelector('b').textContent=labels034[item.code]
+ card.querySelector('small').textContent=(item.day?'다음 기념일 '+item.day:'달력 갱신 필요')+(item.last?' · 최근 시험 '+item.last:'')
+ body.value=item.body;on.checked=item.enabled
+ function show(){card.querySelector('span').textContent=on.checked?'ON':'OFF'}
+ show()
+ body.oninput=on.onchange=()=>{show();note.textContent='변경 내용 미저장'}
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(body.value);note.textContent='문구 복사 완료 · 전송되지 않음'}catch{body.select();note.textContent='선택한 문구를 직접 복사하세요.'}}
+ save.onclick=async()=>{
+ if(!body.value.trim()){note.textContent='문구를 입력하세요.';return}
+ save.disabled=on.disabled=body.disabled=true
+ try{
+ const r=await db.rpc('udo_greetings034',{p_code:item.code,p_on:on.checked,p_body:body.value.trim()})
+ if(r.error)throw r.error
+ note.textContent=on.checked?'ON 저장 · 기념일 공개 및 자정 시험 기록':'OFF 저장 · 시험 중지'
+ }catch{note.textContent='저장 실패 · 다시 확인하세요.'}
+ finally{save.disabled=on.disabled=body.disabled=false}
+ }
+ host.append(card)
+ }
+ }catch{el('hmsg').textContent='034 SQL 적용과 직원 권한을 확인하고 다시 열어 주세요.'}
+}
+el('holidays').ontoggle=()=>{if(el('holidays').open)cards034()}
 const clock=all('[data-plan] input[type=time]')
 const sendDay=el('sendday'),pick=el('kind031'),out=el('text031')
 sendDay.value=sendDay.min=base
