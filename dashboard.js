@@ -5,7 +5,7 @@ import {renderTourism} from './tourism.js?v=0421';
 import {renderMemo} from './memo.js?v=0101';
 import {renderBuilder} from "./page-builder.js?v=091";
 import {db,profile} from './auth.js';
-const $=s=>document.querySelector(s);const menus=["통합 대시보드", "가이드 시야 및 성산날씨 안내문", "운영 기록", "　일일 운영 기록", "　이용객 및 예약 경로 기록", "　수중 환경 관측", "　기상 및 해상 환경", "디지털 유입", "　디지털 유입 분석", "고객 데이터 및 의견 수집", "　고객 리뷰 관리", "　갤러리 관리", "　희망 항차 선호도", "고객 콘텐츠", "제주관광데이터", "통계 및 보고서", "업무 협업", "　업무 메모 및 피드백"];
+const $=s=>document.querySelector(s);const menus=["통합 대시보드","발권 고객 안내", "가이드 시야 및 성산날씨 안내문", "운영 기록", "　일일 운영 기록", "　이용객 및 예약 경로 기록", "　수중 환경 관측", "　기상 및 해상 환경", "디지털 유입", "　디지털 유입 분석", "고객 데이터 및 의견 수집", "　고객 리뷰 관리", "　갤러리 관리", "　희망 항차 선호도","　고객불만", "고객 콘텐츠", "제주관광데이터", "통계 및 보고서", "업무 협업", "　업무 메모 및 피드백"];
 let viewer037=false;const navButtons=new Map(), navGroups=[];
 function openGroup(group){for(const g of navGroups){const open=g===group;g.body.hidden=!open;g.button.setAttribute('aria-expanded',String(open));}}
 function markActive(name){for(const [key,b] of navButtons){const active=key===name.trim();b.classList.toggle('nav-active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}const group=navGroups.find(g=>g.names.includes(name.trim()));if(group)openGroup(group);}
@@ -15,6 +15,8 @@ function show(name){
 closeWeather?.(); closeWeather=null;
 markActive(name);$('#detail').replaceChildren();$('#heading').textContent=name.trim();$('#tiles').replaceChildren();const isGuide=name.trim()==='가이드 시야 및 성산날씨 안내문';
 $('#subtitle').textContent=isGuide?'가이드 안내 · 카카오톡 문구 작성 및 복사':'수중 관측 · 해상 예보 · 제주 관광데이터';
+if(name.trim()==='고객불만'){const h=document.createElement('div');document.querySelector('#detail').append(h);document.querySelector('#subtitle').textContent='직원 전용 · 불만 및 개선 요청';import('./desk043.js?v=044').then(m=>m.complaints(h,db));return}
+if(name==='발권 고객 안내'){const h=document.createElement('div');document.querySelector('#detail').append(h);document.querySelector('#subtitle').textContent='매표실 · 운항 신호와 고객 응답';import('./desk043.js?v=044').then(m=>m.desk(h,db)).catch(()=>h.textContent='고객 관리 파일을 확인하세요.');return}
 if(name==='스캐너 점검'){
  $('#subtitle').textContent='스캐너 읽기 전용 · 할인권이 사용되지 않습니다.'
  const panel=$('#detail')
@@ -35,9 +37,9 @@ if(['모바일 해저 탐험증','희망 항차 선호도'].includes(name.trim()
  const top=document.createElement('div'),body=document.createElement('div');$('#detail').append(top,body)
  const pref=name.trim()==='희망 항차 선호도'
  if(pref)renderWorkspace(body,'preference')
- import('./votes038.js?v=0421').then(m=>m.view(top,db,pref)).catch(()=>top.textContent='월간 집계를 불러오지 못했습니다.');return}
+ import('./votes038.js?v=043').then(m=>m.view(top,db,pref)).catch(()=>top.textContent='월간 집계를 불러오지 못했습니다.');return}
 if(isGuide){const host=document.createElement('div');$('#detail').append(host);import('./guide.js?v=0421').then(m=>{if(host.isConnected)m.guide(host,db)}).catch(()=>host.textContent='안내문 화면을 열 수 없습니다.');return;}
-if(['갤러리 관리','고객 리뷰 관리'].includes(name.trim())&&!(name.trim()==='고객 리뷰 관리'&&viewer037)){const host=document.createElement('div');$('#detail').append(host);import('./content038.js?v=0421').then(m=>{if(host.isConnected)m.mount(host,db,name.trim()==='갤러리 관리'?'gallery':'review')}).catch(()=>host.textContent='목록을 불러오지 못했습니다. 다시 접속해 주세요.');return;}
+if(['갤러리 관리','고객 리뷰 관리'].includes(name.trim())&&!(name.trim()==='고객 리뷰 관리'&&viewer037)){const host=document.createElement('div');$('#detail').append(host);import('./content038.js?v=043').then(m=>{if(host.isConnected)m.mount(host,db,name.trim()==='갤러리 관리'?'gallery':'review')}).catch(()=>host.textContent='목록을 불러오지 못했습니다. 다시 접속해 주세요.');return;}
 if(['고객 리뷰 관리' ,'콘텐츠 제작 현황'].includes(name.trim())){feedPage($('#detail'),name.trim());return;}if(name===menus[0]){const detail=$("#detail");renderHome(detail,show);const home=detail.querySelector("#seaHome");import("./weather-home.js?v=010254").then(m=>{if(home.isConnected)closeWeather=m.start(home,db,show)}).catch(()=>{home.textContent="관측 요약을 열 수 없습니다."});return;}if(['고객 리뷰 관리','콘텐츠 제작 현황','통계 및 보고서','이용객 및 예약 경로 기록'].includes(name)){renderExtra($('#detail'),name).catch(e=>$('#detail').textContent=e.message);return;}if(name.trim()==='기상 및 해상 환경'){
  const host=document.createElement('div');
  $('#detail').append(host);

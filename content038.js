@@ -37,7 +37,7 @@ export function mount(root,db,k,admin=true){
  }
  if(admin){
  box.append(btn('＋ '+what+' 등록',()=>open()),btn('새로고침',()=>load()))
- if(!gal){let link=node('a','QR 작성 화면 ↗');link.href='review037.html';link.target='_blank';link.rel='noopener';box.append(link)}
+ if(!gal){let link=node('a','QR 작성 화면 ↗');link.href='guest043.html';link.target='_blank';link.rel='noopener';box.append(link)}
  box.append(node('small',gal?'공개 권한이 있는 사진만 등록하세요. 인물·연락처 등은 먼저 확인하세요.':'자체 QR 후기는 비공개로 접수됩니다. 출처와 내용이 그대로 공개되므로 개인정보를 제외하세요.'))
  form.hidden=true
  form.innerHTML='<strong></strong><label>'+(gal?'사진 제목':'리뷰 출처')+'<input name="title" maxlength="90" required></label><label>'+(gal?'사진 설명':'리뷰 내용')+'<textarea name="body" rows="4" maxlength="'+(gal?500:2000)+'" '+(gal?'':'required')+'></textarea></label>'+(gal?'<label>사진 선택 · 수정 시 비워 두면 기존 사진 유지<input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>':'<label><input type="checkbox" name="agree"> 가이드 페이지 공개 동의 확인 (QR 동의는 변경 불가)</label>')+'<div><button class="ok">저장</button></div>'
@@ -61,7 +61,7 @@ export function mount(root,db,k,admin=true){
  if(admin){
  const d={id:r.id,rev037:r.rev037}
  const pub=btn(r.shown037?'공개 중단':'가이드에 공개',()=>{if(r.shown037||confirm('공개 동의와 개인정보를 확인했나요? 제목과 내용이 누구에게나 보입니다.'))change(r.shown037?'hide':'show',d)})
- pub.className='ok';pub.disabled=!gal&&!r.consent037&&!r.shown037
+ pub.className='ok';pub.disabled=(gal?r.allow043===false:!r.consent037)&&!r.shown037;if(gal&&r.ref043)card.append(node('small','고객 사진 '+r.ref043+(r.allow043?' · 공개 동의':' · 공개 미동의')))
  card.append(pub,btn('수정',()=>open(r)),btn('삭제',()=>{if(confirm('「'+r.title+'」 항목을 삭제할까요? 복구할 수 없습니다.'))change('delete',d)}))
  }
  list.append(card)
