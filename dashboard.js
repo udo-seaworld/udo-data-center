@@ -1,11 +1,11 @@
 import {studio} from './studio042.js?v=0421'
 import {renderExtra} from './extra.js?v=0101';
-import {feedPage,renderWorkspace,renderHome,workspaceMenus} from './workspace.js?v=0421';
+import {feedPage,renderWorkspace,renderHome,workspaceMenus} from './workspace.js?v=050';
 import {renderTourism} from './tourism.js?v=0421';
 import {renderMemo} from './memo.js?v=0101';
 import {renderBuilder} from "./page-builder.js?v=091";
 import {db,profile} from './auth.js';
-const $=s=>document.querySelector(s);const menus=["통합 대시보드","발권 고객 안내", "가이드 시야 및 성산날씨 안내문", "운영 기록", "　일일 운영 기록", "　이용객 및 예약 경로 기록", "　수중 환경 관측", "　기상 및 해상 환경", "디지털 유입", "　디지털 유입 분석", "고객 데이터 및 의견 수집", "　고객 리뷰 관리", "　갤러리 관리", "　희망 항차 선호도","　고객불만", "고객 콘텐츠", "제주관광데이터", "통계 및 보고서", "업무 협업", "　업무 메모 및 피드백"];
+const $=s=>document.querySelector(s);const menus=["통합 대시보드","발권 고객 안내", "가이드 시야 및 성산날씨 안내문", "운영 기록", "　일일 운영 기록", "　이용객 및 예약 경로 기록", "　기상 및 해상 환경","운항부 데이터","　시야 기록","　운항부 입력", "디지털 유입", "　디지털 유입 분석", "고객 데이터 및 의견 수집", "　고객 리뷰 관리", "　갤러리 관리", "　희망 항차 선호도","　고객불만", "고객 콘텐츠", "제주관광데이터", "통계 및 보고서", "업무 협업", "　업무 메모 및 피드백"];
 let viewer037=false;const navButtons=new Map(), navGroups=[];
 function openGroup(group){for(const g of navGroups){const open=g===group;g.body.hidden=!open;g.button.setAttribute('aria-expanded',String(open));}}
 function markActive(name){for(const [key,b] of navButtons){const active=key===name.trim();b.classList.toggle('nav-active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}const group=navGroups.find(g=>g.names.includes(name.trim()));if(group)openGroup(group);}
@@ -15,6 +15,10 @@ function show(name){
 closeWeather?.(); closeWeather=null;
 markActive(name);$('#detail').replaceChildren();$('#heading').textContent=name.trim();$('#tiles').replaceChildren();const isGuide=name.trim()==='가이드 시야 및 성산날씨 안내문';
 $('#subtitle').textContent=isGuide?'가이드 안내 · 카카오톡 문구 작성 및 복사':'수중 관측 · 해상 예보 · 제주 관광데이터';
+if(['시야 기록','운항부 입력'].includes(name.trim())){
+ const desk=name.trim()==='시야 기록';$('#subtitle').textContent='운항부 데이터 · 오전 1회 / 오후 선택';
+ const path='crew050.html'+(desk?'#desk':'');const a=document.createElement('a');a.href=path;a.target='_blank';a.rel='noopener';a.textContent='새 창에서 열기 ↗';a.style.color='inherit'
+ const frame=document.createElement('iframe');frame.src=path;frame.title=name.trim();frame.style.cssText='border:0;width:100%;height:80vh;border-radius:16px;margin-top:12px';$('#detail').append(a,frame);return}
 if(name.trim()==='고객불만'){const h=document.createElement('div');document.querySelector('#detail').append(h);document.querySelector('#subtitle').textContent='직원 전용 · 불만 및 개선 요청';import('./desk043.js?v=045').then(m=>m.complaints(h,db));return}
 if(name==='발권 고객 안내'){const h=document.createElement('div');document.querySelector('#detail').append(h);document.querySelector('#subtitle').textContent='매표실 · 운항 신호와 고객 응답';import('./desk043.js?v=045').then(m=>m.desk(h,db)).catch(()=>h.textContent='고객 관리 파일을 확인하세요.');return}
 if(name==='스캐너 점검'){
@@ -38,7 +42,7 @@ if(['모바일 해저 탐험증','희망 항차 선호도'].includes(name.trim()
  const pref=name.trim()==='희망 항차 선호도'
  if(pref)renderWorkspace(body,'preference')
  import('./votes038.js?v=043').then(m=>m.view(top,db,pref)).catch(()=>top.textContent='월간 집계를 불러오지 못했습니다.');return}
-if(isGuide){const host=document.createElement('div');$('#detail').append(host);import('./guide.js?v=0421').then(m=>{if(host.isConnected)m.guide(host,db)}).catch(()=>host.textContent='안내문 화면을 열 수 없습니다.');return;}
+if(isGuide){const host=document.createElement('div');$('#detail').append(host);import('./guide.js?v=050').then(m=>{if(host.isConnected)m.guide(host,db)}).catch(()=>host.textContent='안내문 화면을 열 수 없습니다.');return;}
 if(['갤러리 관리','고객 리뷰 관리'].includes(name.trim())&&!(name.trim()==='고객 리뷰 관리'&&viewer037)){const host=document.createElement('div');$('#detail').append(host);import('./content038.js?v=043').then(m=>{if(host.isConnected)m.mount(host,db,name.trim()==='갤러리 관리'?'gallery':'review')}).catch(()=>host.textContent='목록을 불러오지 못했습니다. 다시 접속해 주세요.');return;}
 if(['고객 리뷰 관리' ,'콘텐츠 제작 현황'].includes(name.trim())){feedPage($('#detail'),name.trim());return;}if(name===menus[0]){const detail=$("#detail");renderHome(detail,show);const home=detail.querySelector("#seaHome");import("./weather-home.js?v=010254").then(m=>{if(home.isConnected)closeWeather=m.start(home,db,show)}).catch(()=>{home.textContent="관측 요약을 열 수 없습니다."});return;}if(['고객 리뷰 관리','콘텐츠 제작 현황','통계 및 보고서','이용객 및 예약 경로 기록'].includes(name)){renderExtra($('#detail'),name).catch(e=>$('#detail').textContent=e.message);return;}if(name.trim()==='기상 및 해상 환경'){
  const host=document.createElement('div');

@@ -76,7 +76,7 @@ app.innerHTML=`<style>
 </div></div>
 <div class="group" data-sightbox><b>수중 시야와 너울</b>
 <label><input type="checkbox" data-water>선택일의 관측 기록 포함</label><small data-vis></small>
-<div data-wavebox><label>너울 · 카톡 문구용 (공개 페이지는 수중 환경 관측에서 저장)<select data-swell><option value="">미확인 · 문구 생략</option><option>약함</option><option>보통</option><option>심함</option></select></label>
+<div data-wavebox><label>너울 · 카톡 문구용 (공개 페이지는 시야 기록에서 저장)<select data-swell><option value="">미확인 · 문구 생략</option><option>약함</option><option>보통</option><option>심함</option></select></label>
 <small>파고와 너울은 별개입니다. ‘심함’ 선택 시에만 멀미약 안내가 추가됩니다.</small></div>
 <label>어종 및 추가 전달사항<textarea rows="2" data-fish placeholder="직접 입력한 내용만 표시됩니다."></textarea></label>
 <label>현장 촬영 사진<input type="file" data-file accept="image/jpeg,image/png,image/webp"></label>
@@ -239,7 +239,7 @@ el('weatherbox').hidden=!d.weather
 q('.sky').textContent=busy?'예보 조회 중…':lines.length?'제주도동부앞바다\n'+lines.join('\n'):'예보 미확인 · 자동 문구 제외'
 el('issued').textContent=failed.weather?'조회 실패 · 기상 자료를 확인해 주세요.':f&&Number.isFinite(stamp)?'발표 '+local(stamp).replace('T',' ')+' KST'+(!valid?' · 오류 또는 갱신 지연':''):'선택일 예보 없음'
 const obs=water.find(r=>r.kind==='water'&&r.day===day)?.doc
-const seen=[obs?.distance!=null?'수중 시야 '+obs.distance+'m':'',obs?.fish?'물고기 '+obs.fish:''].filter(Boolean).join(' · ')
+const seen=[obs?.distance!=null?'수중 시야 '+(obs.distance==='6+'?'6m 이상':obs.distance+'m'):'',obs?.fish?'물고기 '+obs.fish:''].filter(Boolean).join(' · ')
 el('vis').textContent=failed.water?'관측 조회 실패':seen||'선택일 관측 기록 없음'
 const title=el('intro').value.trim(),label=dayLabel(n)
 const parts=[(title.includes('{날짜}')?title.replaceAll('{날짜}',label):label+' '+title)+'\n'+(times.length?times.reduce((a,t,i)=>a+(i?(i%4?'  ·  ':'\n'):'')+t,''):'[예약 가능 항차를 선택해 주세요]')]
@@ -287,7 +287,7 @@ if(busy||!app.isConnected)return
 const requestDay=base;busy=true;el('reload').disabled=true;sync()
 const results=await Promise.allSettled([
 db.rpc('udo_weather_home_025'),
-... [0,1].map(i=>db.rpc('udo_workspace_action',{p_action:'list',p_day:date(i),p_kind:null,p_doc:null})),
+db.rpc('udo_guide_today030'),null,
 db.from('udo_ops_feed03').select('id,title,begins,ends').eq('kind','event').lte('begins',date(1)).gte('ends',date(0)).order('begins'),drafts.some(d=>!d.source)?db.rpc('udo_plan031_staff',{op:'read'}):null])
 if(!app.isConnected)return
 const get=i=>results[i].value?.error?null:results[i].value?.data
@@ -297,10 +297,10 @@ drafts.forEach((d,i)=>{
  const published=planData?.[i?'tomorrow':'today']
  if(!d.source&&Array.isArray(published)){d.slots=new Set(slots.filter(t=>published.includes(t)));d.source='공개 목록에서 불러옴'}
 })
-w=get(0);water=[...(get(1)||[]),...(get(2)||[])]
-drafts.forEach((d,i)=>{d.swell=water.find(r=>r.kind==='water'&&r.day===date(i))?.doc?.swell||''})
+w=get(0);water=get(1)?[{kind:'water',day:date(0),doc:get(1)}]:[]
+drafts.forEach((d,i)=>{d.swell=water.find(r=>r.kind==='water'&&r.day===date(i))?.doc?.swell||'';d.swell=({많음:'심함',적음:'약함'})[d.swell]||d.swell})
 events=(get(3)||[]).filter(x=>/^\[현장\]\s*\S/.test(x.title)).map(x=>({...x,title:x.title.replace(/^\[현장\]\s*/, '')}))
-failed={weather:!w,water:!get(1),events:!get(3)}
+failed={weather:!w,water:results[1].status==='rejected'||!!results[1].value?.error,events:!get(3)}
 busy=false;el('reload').disabled=false;sync()
 }
 let state='미설정',ready=false,publicUrl='',key='',pending=false

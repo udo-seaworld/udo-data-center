@@ -337,7 +337,7 @@ function once(k,txt){
 }
 function dive(d){
  reset()
- seen=Number(d?.distance)||0
+ seen=parseFloat(d?.distance)||0
  meter.style.cursor=seen>=5?'pointer':''
  if(seen>=5&&!state.deep&&!document.hidden){
  const attempt=()=>{if(seen>=5&&!meter.closest('section').hidden&&!once('deep','오늘의 수중 시야 '+seen+'m')&&(active||document.querySelector('main').inert)&&!state.deep)setTimeout(attempt,800)}
