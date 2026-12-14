@@ -5,7 +5,7 @@ import {renderTourism} from './tourism.js?v=0421';
 import {renderMemo} from './memo.js?v=0101';
 import {renderBuilder} from "./page-builder.js?v=091";
 import {db,profile} from './auth.js';
-const $=s=>document.querySelector(s);const menus=["통합 대시보드","발권 고객 안내", "가이드 시야 및 성산날씨 안내문", "운영 기록", "　일일 운영 기록", "　이용객 및 예약 경로 기록", "　기상 및 해상 환경","운항부 데이터","　시야 기록","　운항부 입력", "디지털 유입", "　디지털 유입 분석", "고객 데이터 및 의견 수집", "　고객 리뷰 관리", "　갤러리 관리", "　희망 항차 선호도","　고객불만", "고객 콘텐츠", "제주관광데이터", "통계 및 보고서", "업무 협업", "　업무 메모 및 피드백"];
+const $=s=>document.querySelector(s);const menus=["통합 대시보드","발권 고객 안내", "가이드 시야 및 성산날씨 안내문", "운영 기록", "　일일 운영 기록", "　이용객 및 예약 경로 기록", "　기상 및 해상 환경","운항부 데이터","　시야 기록","　운항부 입력", "디지털 유입", "　디지털 유입 분석", "고객 데이터 및 의견 수집", "　고객 리뷰 관리", "　갤러리 관리", "　희망 항차 선호도","　고객불만","　QR 유입 및 탑승 전환", "고객 콘텐츠", "제주관광데이터", "통계 및 보고서", "업무 협업", "　업무 메모 및 피드백"];
 let viewer037=false;const navButtons=new Map(), navGroups=[];
 function openGroup(group){for(const g of navGroups){const open=g===group;g.body.hidden=!open;g.button.setAttribute('aria-expanded',String(open));}}
 function markActive(name){for(const [key,b] of navButtons){const active=key===name.trim();b.classList.toggle('nav-active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}const group=navGroups.find(g=>g.names.includes(name.trim()));if(group)openGroup(group);}
@@ -19,6 +19,10 @@ if(['시야 기록','운항부 입력'].includes(name.trim())){
  const desk=name.trim()==='시야 기록';$('#subtitle').textContent='운항부 데이터 · 오전 1회 / 오후 선택';
  const path='crew050.html'+(desk?'#desk':'');const a=document.createElement('a');a.href=path;a.target='_blank';a.rel='noopener';a.textContent='새 창에서 열기 ↗';a.style.color='inherit'
  const frame=document.createElement('iframe');frame.src=path;frame.title=name.trim();frame.style.cssText='border:0;width:100%;height:80vh;border-radius:16px;margin-top:12px';$('#detail').append(a,frame);return}
+if(name.trim()==='QR 유입 및 탑승 전환'){
+ $('#subtitle').textContent='한국 시간 · 날짜별 브라우저 기준 · 고객 자가 응답';
+ const host=document.createElement('div');$('#detail').append(host);
+ import('./flow055.js?v=055').then(m=>m.flow(host,db)).catch(()=>host.textContent='flow055.js 파일을 확인하세요.');return}
 if(name.trim()==='고객불만'){const h=document.createElement('div');document.querySelector('#detail').append(h);document.querySelector('#subtitle').textContent='직원 전용 · 불만 및 개선 요청';import('./desk043.js?v=045').then(m=>m.complaints(h,db));return}
 if(name==='발권 고객 안내'){const h=document.createElement('div');document.querySelector('#detail').append(h);document.querySelector('#subtitle').textContent='매표실 · 운항 신호와 고객 응답';import('./desk043.js?v=045').then(m=>m.desk(h,db)).catch(()=>h.textContent='고객 관리 파일을 확인하세요.');return}
 if(name==='스캐너 점검'){
