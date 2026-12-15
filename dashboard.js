@@ -49,9 +49,9 @@ if(['모바일 해저 탐험증','희망 항차 선호도'].includes(name.trim()
 if(name==='예약실 전용 페이지'||name==='통계 및 보고서'||isGuide){
  const reports=name==='통계 및 보고서';const h=document.createElement('div');$('#detail').append(h)
  $('#subtitle').textContent=reports?'운항 · 리뷰 · 기상 · 고객 유입 / 한국 시간 기준':'초안 자동 작성 · 직원 확인 후 카카오톡 공유'
- const mod=reports?import('./reports056.js?v=056'):import('./office056.js?v=056')
+ const mod=reports?import('./reports056.js?v=056'):import('./office056.js?v=057')
  mod.then(m=>{if(h.isConnected)return (reports?m.reports:m.office)(h,db,viewer037)}).catch(e=>h.textContent='화면 로딩 실패 · '+e.message);return}
-if(['갤러리 관리','고객 리뷰 관리'].includes(name.trim())&&!(name.trim()==='고객 리뷰 관리'&&viewer037)){const host=document.createElement('div');$('#detail').append(host);import('./content038.js?v=043').then(m=>{if(host.isConnected)m.mount(host,db,name.trim()==='갤러리 관리'?'gallery':'review')}).catch(()=>host.textContent='목록을 불러오지 못했습니다. 다시 접속해 주세요.');return;}
+if(['갤러리 관리','고객 리뷰 관리'].includes(name.trim())&&!(name.trim()==='고객 리뷰 관리'&&viewer037)){const host=document.createElement('div');$('#detail').append(host);import('./content038.js?v=058').then(m=>{if(host.isConnected)m.mount(host,db,name.trim()==='갤러리 관리'?'gallery':'review')}).catch(()=>host.textContent='목록을 불러오지 못했습니다. 다시 접속해 주세요.');return;}
 if(['고객 리뷰 관리' ,'콘텐츠 제작 현황'].includes(name.trim())){feedPage($('#detail'),name.trim());return;}if(name===menus[0]){const detail=$("#detail");renderHome(detail,show);const home=detail.querySelector("#seaHome");import("./weather-home.js?v=010254").then(m=>{if(home.isConnected)closeWeather=m.start(home,db,show)}).catch(()=>{home.textContent="관측 요약을 열 수 없습니다."});return;}if(['고객 리뷰 관리','콘텐츠 제작 현황','통계 및 보고서','이용객 및 예약 경로 기록'].includes(name)){renderExtra($('#detail'),name).catch(e=>$('#detail').textContent=e.message);return;}if(name.trim()==='기상 및 해상 환경'){
  const host=document.createElement('div');
  $('#detail').append(host);
