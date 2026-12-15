@@ -23,6 +23,7 @@ async function photo(file){
  }throw Error('사진 용량을 줄여 주세요.')}finally{a.close()}
 }
 export function mount(root,db,k,admin=true){
+ const scope59=r=>r.consent037?(r.home059==='true'?'홍보 활용 동의 완료 · 홈페이지 및 온라인 안내':'가이드 공개 동의 확인'):r.home059==='true'?'홈페이지 한정 동의 · 가이드 공개 불가':r.home059==='false'?'홍보 미동의 · 내부 확인용':'동의 범위 미확인 · 공개 불가'
  const gal=k==='gallery',size=gal?6:10,what=gal?'사진':'리뷰'
  let page=0,seq=0,busy=false,edit=null,cache=''
  const box=node('div');box.className='c37';root.replaceChildren(box)
@@ -38,11 +39,14 @@ export function mount(root,db,k,admin=true){
  }
  function open(r){
  edit=r||null;form.reset();form.hidden=false
- form.elements.title.value=r?.title||'';form.elements.body.value=r?.body||''
+ form.elements.title.value=r?.title||(gal?'우도잠수함':'');form.elements.body.value=r?.body||''
  if(!gal){
  const input=form.elements.reviewDate
  input.max=kr58(Date.now());input.disabled=!!r?.qr037;input.value=r?.review_day058||kr58(r?.created_at||Date.now())
  input.closest('label').hidden=!!r?.qr037
+ form.elements.agree.closest('label').hidden=!!r?.qr037
+ form.querySelector('[data-rights]')?.remove()
+ if(r?.qr037){const note=node('strong',scope59(r));note.dataset.rights='';form.elements.agree.closest('label').before(note)}
  form.elements.agree.checked=!!r?.consent037;form.elements.agree.disabled=!!r?.qr037;form.elements.title.readOnly=!!r?.qr037}
  else form.elements.image.required=!r
  form.querySelector('strong').textContent=what+(r?' 수정 · 저장하면 비공개로 전환됩니다':' 추가')
@@ -55,6 +59,7 @@ export function mount(root,db,k,admin=true){
  form.hidden=true
  form.innerHTML='<strong></strong><label>'+(gal?'사진 제목':'리뷰 출처')+'<input name="title" maxlength="90" required></label><label>'+(gal?'사진 설명':'리뷰 내용')+'<textarea name="body" rows="4" maxlength="'+(gal?500:2000)+'" '+(gal?'':'required')+'></textarea></label>'+(gal?'<label>사진 선택 · 수정 시 비워 두면 기존 사진 유지<input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>':'<label><input type="checkbox" name="agree"> 가이드 페이지 공개 동의 확인 (QR 동의는 변경 불가)</label>')+'<div><button class="ok">저장</button></div>'
  if(!gal)form.elements.title.closest('label').insertAdjacentHTML('afterend','<label>리뷰 작성일<input type="date" name="reviewDate" required><small>원본 리뷰에 표시된 날짜를 선택하세요. 가이드 화면과 날짜별 집계에 적용됩니다.</small></label>')
+ if(gal){form.elements.title.closest('label').hidden=true;form.elements.title.required=false}
  form.lastChild.append(btn('취소',()=>form.hidden=true))
  form.onsubmit=async e=>{e.preventDefault();if(busy)return
  let d={id:edit?.id,rev037:edit?.rev037,title:form.elements.title.value.trim(),body:form.elements.body.value.trim(),consent:!!form.elements.agree?.checked}
@@ -66,16 +71,16 @@ export function mount(root,db,k,admin=true){
  const dlg=node('dialog');box.append(dlg)
  function draw(r,extra){
  const card=node('article')
- if(gal){let img=node('img');img.src=r.photo;img.alt=r.title;img.tabIndex=0;img.onclick=()=>{let big=img.cloneNode();big.onclick=()=>dlg.close();dlg.replaceChildren(big,node('div',r.title),btn('닫기',()=>dlg.close()));dlg.showModal()};img.onkeydown=e=>{if(e.key==='Enter')img.click()};card.append(img)}
+ if(gal){let img=node('img');img.src=r.photo;img.alt='우도잠수함 갤러리 사진';img.tabIndex=0;img.onclick=()=>{let big=img.cloneNode();big.onclick=()=>dlg.close();dlg.replaceChildren(big,btn('닫기',()=>dlg.close()));dlg.showModal()};img.onkeydown=e=>{if(e.key==='Enter')img.click()};card.append(img)}
  if(gal){
- card.append(node('small',new Date(r.created_at).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})+(admin?'  ·  '+(r.shown037?'공개 중':'비공개')+(!gal&&!r.consent037?'  ·  공개 동의 미확인':''):'')),node('h3',r.title),node('div',r.body))
+ card.append(node('small',new Date(r.created_at).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})+(admin?'  ·  '+(r.shown037?'공개 중':'비공개')+(!gal&&!r.consent037?'  ·  공개 동의 미확인':''):'')),node('div',r.body))
  }else{
  card.className='review58'
  const meta=node('div'),body=node('div',r.body);meta.className='meta58';body.className='body58'
  const date=r.review_day058||kr58(r.created_at)
  meta.append(node('h3',r.title),node('small',date.replaceAll('-','. ')+'.'))
  card.append(meta,body)
- if(admin)card.append(node('small',(r.shown037?'공개 중':'비공개')+(!r.consent037?' · 공개 동의 미확인':'')+' · 등록일 '+kr58(r.created_at)))
+ if(admin)card.append(node('small',(r.shown037?'공개 중':'비공개')+(r.qr037?' · '+scope59(r):!r.consent037?' · 공개 동의 미확인':'')+' · 등록일 '+kr58(r.created_at)))
  }
  if(extra){
  const info=node('div','★ '+extra.rating+' / 5');info.style.color='var(--accent,#69e4d0)';card.append(info)
