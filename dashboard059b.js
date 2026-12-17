@@ -14,14 +14,14 @@ const pages={
 }
 const keyB=new URLSearchParams(location.search).get('dept'),dept=Object.hasOwn(pages,keyB)?keyB:''
 const menus=dept?[...pages[dept].slice(1),'통합 대시보드로']:['통합 대시보드','전용 페이지','　예약실 전용 페이지','　운항부 전용 페이지','　영업부 전용 페이지','　발권 고객 안내 열기','　매표실 전용 페이지','　개발요청','발권 고객 안내','운영 기록','　일일 운영 기록','　이용객 및 예약 경로 기록','　기상 및 해상 환경','　전산 인원 확인','　실시간 운항 현황','　시야 기록','　운항부 입력','디지털 유입','　디지털 유입 분석','고객 데이터 및 의견 수집',...customer.map(x=>'　'+x),'고객 콘텐츠','제주관광데이터','통계 및 보고서']
-let ownerB=false
+let private631=false,uid631=null,ownerB=false
 let viewer037=false;const navButtons=new Map(), navGroups=[];
 function openGroup(group){for(const g of navGroups){const open=g===group;g.body.hidden=!open;g.button.setAttribute('aria-expanded',String(open));}}
 function markActive(name){for(const [key,b] of navButtons){const active=key===name.trim();b.classList.toggle('nav-active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}const group=navGroups.find(g=>g.names.includes(name.trim()));if(group)openGroup(group);}
 function buildNav(){const nav=$('#nav');nav.replaceChildren();for(let i=0;i<menus.length;i++){const name=menus[i];const b=document.createElement('button');b.type='button';b.textContent=name.trim();if(menus[i+1]?.startsWith('　')){const body=document.createElement('div');body.className='nav-children';body.id='nav-group-'+i;body.hidden=true;b.className='nav-group';b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',body.id);const group={button:b,body,names:[]};navGroups.push(group);b.onclick=()=>openGroup(body.hidden?group:null);nav.append(b,body);while(menus[i+1]?.startsWith('　')){const child=menus[++i].trim();const c=document.createElement('button');c.type='button';c.textContent=child;if(child==='디지털 유입 분석'){c.disabled=true;c.textContent+=' · 중지'}c.onclick=()=>show(child);group.names.push(child);navButtons.set(child,c);body.append(c);}}else{b.onclick=()=>show(name);navButtons.set(name.trim(),b);nav.append(b);}}}
 let closeWeather;
 function show(name){
-name=name.trim()
+name=name.trim();if(name==='전산 인원 확인'&&!private631)return
 const selected=Object.keys(pages).find(k=>pages[k][0]===name)
 if(selected){location.assign('dashboard.html?dept='+selected);return}
 if(name==='통합 대시보드로'){location.assign('dashboard.html');return}
@@ -32,7 +32,7 @@ closeWeather?.(); closeWeather=null;
 markActive(name);$('#detail').replaceChildren();$('#heading').textContent=name.trim();$('#tiles').replaceChildren();const isGuide=name.trim()==='ai승인전/수동 항차 공유';
 $('#subtitle').textContent=isGuide?'가이드 안내 · 카카오톡 문구 작성 및 복사':'수중 관측 · 해상 예보 · 제주 관광데이터';
 if(dept)$('#subtitle').textContent=pages[dept][0]
-if(name==='전산 인원 확인'){const h=document.createElement('div');$('#detail').append(h);$('#subtitle').textContent='예약 전산 · 조회 전용';import('./counts062.js').then(m=>m.mount(h));return}
+if(name==='전산 인원 확인'){const h=document.createElement('div');$('#detail').append(h);$('#subtitle').textContent='개인 전용 · 예약 기준';import('./counts063.js?v=631').then(m=>m.mount(h,db));return}
 if(name==='실시간 운항 현황'){const h=document.createElement('div');$('#detail').append(h);import('./board059b.js').then(m=>m.board(h,db));return}
 if(name==='인지 경로'){panel60($('#detail'));return}
 if(name==='개발요청'){renderMemo($('#detail')).catch(e=>$('#detail').textContent=e.message);return}
@@ -85,8 +85,15 @@ if(['고객 리뷰 관리' ,'콘텐츠 제작 현황'].includes(name.trim())){fe
  return;
 }
 if(workspaceMenus[name.trim()]){renderWorkspace($('#detail'),workspaceMenus[name.trim()]).catch(e=>$('#detail').textContent=e.message);return;}if(name.trim()==='제주관광데이터'){renderTourism($('#detail'),ownerB&&!dept).catch(e=>$('#detail').textContent=e.message);return;}if(name.trim()==='업무 메모 및 피드백'){renderMemo($('#detail'));return;}if(name.trim()==='웹페이지 제작기'){renderBuilder($('#detail'));return;}$('#detail').textContent='왼쪽 메뉴에서 업무를 선택하세요.';}
-try{const p=await profile();if(!p){location.replace('index.html');}else{ownerB=p.role==='owner';viewer037=p.role==='viewer';if(dept)document.querySelector('header strong').textContent=pages[dept][0];$('#who').textContent=(p.display_name||'직원')+' / '+p.role;$('#loading').hidden=true;$('#app').hidden=false;buildNav();show(menus[0]);}}catch(e){$('#loading').textContent='권한 확인 실패: '+e.message;}
-$('#menu').onclick=()=>$('#nav').classList.toggle('closed');$('#theme').onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('udo-theme',document.body.classList.contains('light')?'light':'dark');};if(localStorage.getItem('udo-theme')==='light')document.body.classList.add('light');$('#logout').onclick=async()=>{const {error}=await db.auth.signOut();if(error){alert(error.message);return;}location.replace('index.html');};db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')location.replace('index.html');});
+try{const p=await profile();if(!p){location.replace('index.html');}else{ownerB=p.role==='owner';
+if(ownerB){try{
+ const session=(await db.auth.getSession()).data.session
+ uid631=session?.user?.id
+ private631=!!uid631&&(await db.rpc('udo_access631')).data===true
+}catch{private631=false}}
+if(!private631){const idx=menus.findIndex(x=>x.trim()==='전산 인원 확인');if(idx>=0)menus.splice(idx,1)}
+viewer037=p.role==='viewer';if(dept)document.querySelector('header strong').textContent=pages[dept][0];$('#who').textContent=(p.display_name||'직원')+' / '+p.role;$('#loading').hidden=true;$('#app').hidden=false;buildNav();show(menus[0]);}}catch(e){$('#loading').textContent='권한 확인 실패: '+e.message;}
+$('#menu').onclick=()=>$('#nav').classList.toggle('closed');$('#theme').onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('udo-theme',document.body.classList.contains('light')?'light':'dark');};if(localStorage.getItem('udo-theme')==='light')document.body.classList.add('light');$('#logout').onclick=async()=>{const {error}=await db.auth.signOut();if(error){alert(error.message);return;}location.replace('index.html');};db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(private631&&session?.user?.id!==uid631)){private631=false;$('#app').replaceChildren();location.replace('index.html')}});window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 
 function panel60(h){
  const now=new Date(Date.now()+32400000).toISOString().slice(0,10)
