@@ -1,0 +1,405 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>우도잠수함 실시간 운항 현황</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#030e1c;color:#f6fbff;font:600 2vw/1.35 Arial,"Malgun Gothic",sans-serif;display:grid;min-height:100vh;place-items:center}main{width:min(100vw,177.777vh);aspect-ratio:16/9;container-type:inline-size;background:linear-gradient(120deg,#0b2339,#061524);position:relative}header,footer,.line,.head,.row{display:flex;align-items:center}header{height:9cqw;margin:0 3.4cqw;border-bottom:1px solid #345064;gap:1.25cqw;font-size:2.35cqw}header svg{width:5.3cqw;color:#67e5d4}small{font-size:1.06cqw;letter-spacing:.16cqw;display:block;color:#9fbbce}time{margin-left:auto;text-align:right;font-size:1.55cqw;color:#bbd2df}time b{font-size:3.3cqw;color:white;margin-left:1.5cqw;vertical-align:middle}section{display:grid;grid-template-columns:36% 1fr;gap:3.4cqw;margin:2.4cqw 3.4cqw;height:35.9cqw}article{border-radius:1.65cqw;background:#0d3a50;border:1px solid #286070;overflow:hidden;text-align:center;position:relative;padding-top:2.3cqw}article svg{position:absolute;bottom:0;left:0;mask-image:linear-gradient(transparent,#000 32%)}.label{color:#71efda;font-size:2.1cqw}.large{font-size:8.3cqw;letter-spacing:-.3cqw;line-height:1.2;margin:.35cqw 0}.eta{font-size:1.8cqw;color:#d1e6ef}h1{margin:0;font-size:2.65cqw}.line{justify-content:space-between;margin:.45cqw 0 1.25cqw}.line span{font-size:1.45cqw;color:#a5bdcf}.head,.row{display:grid;grid-template-columns:1fr 1fr 1.2fr;text-align:center}.head{color:#b5cedd;font-size:1.65cqw;height:4.1cqw;background:#162f46;border-radius:.6cqw}.row{height:6.55cqw;font-size:3cqw;border-bottom:1px solid #294158}.row span{font-size:2.1cqw}.next{background:#0b373f;color:#74f4db;box-shadow:inset .35cqw 0 #5be7ce}.row i{font-style:normal;color:#bad0e2;font-weight:500}.next i{color:inherit}footer{height:6.55cqw;background:#112e45;padding:0 3.4cqw;font-size:1.94cqw;gap:2cqw}footer b{color:#74f4db}footer em{font-style:normal;color:#ff9890}nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px;justify-content:center}button{font:600 15px sans-serif;padding:10px 17px;border-radius:8px;background:#183149;color:white;border:1px solid #38566d;cursor:pointer}button.on{background:#69e1cf;color:#092338}body:fullscreen nav{display:none}body:fullscreen main{align-self:center}.alert{border-top:1px solid #577082;margin-top:3cqw;padding-top:2cqw;font-size:2.1cqw;line-height:1.8}.alert b{font-size:3.3cqw;color:#ffc273}#scene{width:100%;display:grid;justify-items:center}
+main{width:min(100vw,calc((100vh - 116px)*1.77778))}body:fullscreen main{width:min(100vw,177.77778vh)}
+body:fullscreen #panel,body:fullscreen nav,[hidden]{display:none!important}
+.swim{animation:drift 6s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translate(165px,164px)}50%{transform:translate(242px,144px)}}
+footer{justify-content:space-between;font-size:1.72cqw;gap:0}footer strong{font-size:2.22cqw;color:#79efdc}
+footer span:last-child{font-size:1.42cqw;color:#ccdae4}footer.closed{justify-content:center;gap:2cqw;font-size:2.15cqw}
+footer.closed span:last-child{color:#6cebd8;font-size:2.7cqw}
+#panel{max-width:1080px;width:96%;padding:18px;background:#11293f;font:16px/1.6 Arial,sans-serif;border-radius:15px;margin-bottom:25px}
+input,select{background:#071a2b;color:white;border:1px solid #476079;border-radius:7px;font:16px sans-serif;padding:9px;max-width:100%}
+#slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;margin:15px 0}
+#slots div{padding:9px;background:#0b1d31;border-radius:10px}#slots input{accent-color:#74f4db;width:18px;height:18px}#slots select{width:100%;margin-top:5px}
+#slots label{font-size:19px;font-weight:bold}#slots div:has(:not(:checked)[type=checkbox]){opacity:.6}
+#reason input{width:32%}#panel p{font-size:14px;color:#c1d5e3;margin:9px 0}
+nav{gap:6px}button{padding:10px 12px}#right{min-width:0}.alert{line-height:1.45;margin-top:2cqw;font-size:2.1cqw;overflow-wrap:anywhere}.alert b{font-size:2.85cqw}.alert p{margin:1.1cqw 0}.alert .highlight{color:#70eddb;font-size:2.45cqw}
+html[lang=en] h1{font-size:2.32cqw}html[lang=en] .row span{font-size:1.82cqw}html[lang=en] .label{font-size:1.9cqw}
+@media(max-width:800px){main{width:100vw}nav button{font-size:13px}#reason input{width:100%}}
+.alert{font-size:1.95cqw}.alert p{overflow-wrap:anywhere}.alert .highlight{font-size:2.2cqw}
+nav{max-width:1120px}footer.closed b{font-size:2.35cqw}main.meal section,main.meal footer{display:none}main:not(.meal) #meal{display:none}
+#meal{height:47.25cqw;display:grid;grid-template-rows:1fr 13cqw;background:radial-gradient(ellipse at 73% 35%,#12657a,transparent 47%)}
+.feast{display:flex;align-items:center;justify-content:space-evenly;text-align:center}
+.feast svg{width:40cqw}.feast strong{font-size:8.5cqw;letter-spacing:-.42cqw;line-height:1.4}.feast span{display:block;color:#76f4dc;font-size:4.3cqw;letter-spacing:.05cqw}
+html[lang=en] .feast strong{font-size:6.8cqw}
+#strip{background:#102c42;display:flex;align-items:center;border-top:1px solid #31546a}
+#strip>div{text-align:center;flex:1}#strip>div+div{border-left:1px solid #466071;flex:1.3}
+#strip small{font-size:1.65cqw;color:#b8d4e5;letter-spacing:0}#strip b{display:block;margin-top:.65cqw;color:#75efdb;font-size:3.35cqw;white-space:pre}#strip #atsea{color:#ffd784;font-size:2.65cqw}
+#nemo{animation:chomp 2s infinite;transform-origin:240px 155px}
+#tail{animation:wag .6s infinite alternate;transform-origin:120px 160px}
+#snack{animation:food 2s infinite}#lip{animation:bite 2s infinite;transform-origin:328px 159px}
+#fin{animation:wag .9s alternate infinite;transform-origin:205px 180px}
+#air circle{animation:bub 3s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bub{0%{transform:translateY(50px);opacity:0}40%{opacity:.8}100%{transform:translateY(-50px);opacity:0}}
+@keyframes wag{to{transform:scaleX(.74) rotate(12deg)}}
+@keyframes chomp{0%,100%{transform:translateY(0)}40%{transform:translate(5px,-8px)}60%{transform:translate(28px,2px) rotate(4deg)}70%{transform:translate(26px,6px) scale(1.05,.96)}}
+@keyframes food{0%,15%{transform:translate(450px,225px);opacity:0}22%{opacity:1}42%{transform:translate(409px,110px)}60%{transform:translate(350px,164px) scale(.9);opacity:1}65%,100%{transform:translate(350px,164px) scale(.1);opacity:0}}
+@keyframes bite{0%,35%,69%,100%{transform:scaleY(.15)}50%,60%{transform:scaleY(1)}}
+#meal.diving #bowl7,#meal:not(.diving) #diver7{display:none}.peek8,.school8{display:none}main.spark8 .peek8,main.spark8 .school8{display:inline}
+main.wake8 section{display:flex;flex-direction:column-reverse;gap:0;margin:0;height:40.7cqw}
+main.wake8 article{width:100%;border:0;border-radius:0;flex:1;padding:0;background:radial-gradient(ellipse at 50% 60%,#116383,transparent 72%)}
+main.wake8 article>:not(#art){display:none}
+main.wake8 #art{width:57%;margin:auto;position:relative;height:100%;mask-image:linear-gradient(90deg,transparent,black 16%,black 84%,transparent)}
+main.wake8 #art svg{width:100%;mask-image:linear-gradient(transparent,black 16%)}
+main.wake8 #right{text-align:center;font-size:4.3cqw;color:#f3fbff;padding:1.8cqw 0 0;line-height:1.35}
+.dot8{display:inline-block;color:#67eddf;animation:wink8 1.5s infinite;animation-delay:var(--d)}
+@keyframes wink8{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-.7cqw)}}
+main.wake8 .swim{animation:diving8 8s ease-in-out infinite}
+@keyframes diving8{0%,100%{transform:translate(172px,134px)}50%{transform:translate(236px,123px)}}
+#scan9{display:none}.wake8 #scan9{display:grid;position:absolute;right:7cqw;top:19cqw;text-align:center;color:#fff;text-decoration:none;font-size:1.95cqw;gap:.65cqw;justify-items:center}.wake8 #scan9 img{width:19cqw;border-radius:.9cqw;image-rendering:pixelated}#scan9 small{color:#74efdb;letter-spacing:.09em;font-size:1.1cqw}main.wake8 #art{margin-left:6%}.coat15,#snow15{display:none}.wet15{--rain15:inline}.coat15{display:var(--rain15,none)}.snow15 #snow15{display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none}#snow15 i{position:absolute;bottom:-5%;aspect-ratio:1;border:1.5px solid #ccfaff99;background:radial-gradient(circle at 28% 21%,white 0 5%,#92ebff22 11%,transparent 52%,#c2fbff66);border-radius:50%;animation:rise15 linear infinite}@keyframes rise15{0%{opacity:0}10%,78%{opacity:.86}26%{transform:translate(1.2cqw,-16cqw)}60%{transform:translate(-1cqw,-37cqw)}100%{transform:translate(1cqw,-64cqw);opacity:0}}#scan9{z-index:2}main.special16 article svg{mask-image:none}main.special16 article .large{position:relative;z-index:1}main.special16 .eta{position:relative;z-index:1}main.special16 section{display:block;margin:0;height:40.7cqw;position:relative;background:radial-gradient(ellipse at 50% 92%,#125878,transparent 69%);overflow:hidden}
+main.special16 article{position:absolute;inset:0;border:none;border-radius:0;background:none;padding:0;pointer-events:none}
+main.special16 article>:not(#art){display:none}
+main.special16 #art{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:46cqw;mask-image:linear-gradient(90deg,transparent,#000 17%,#000 83%,transparent)}
+main.special16 #art svg{position:static;display:block;width:100%}
+main.special16 #right{text-align:center;position:relative;padding:1.4cqw 4cqw 0;line-height:1.32}
+main.special16 #right h1{border:0;padding:0;margin:0;color:#92e8dd;font-size:1.65cqw}
+main.special16 .alert{margin:.35cqw 0;font-size:2cqw}
+main.special16 .alert b{font-size:4.2cqw;color:#fff;line-height:1.2}
+main.special16 .alert p{margin:.55cqw auto;max-width:90cqw;word-break:keep-all}
+main.special16 .alert .highlight{font-size:2.15cqw}
+main[data-special="1"] .alert b{color:#ffd48d}
+main[data-special="1"] .alert p:not(:first-of-type){display:inline-block;font-size:1.55cqw;color:#c0d9e8;margin:0 .35cqw}
+main[data-special="2"] .alert p:not(:first-of-type){display:inline-block;margin:.1cqw 1.5cqw}
+main[data-special="3"] section{background:radial-gradient(ellipse at 50% 100%,#174267,transparent 72%),linear-gradient(#091d32,#101b39)}
+main[data-special="3"] #art{width:49cqw}
+.lamp18{animation:goodnight18 4s forwards}@keyframes goodnight18{0%,38%{opacity:.38}100%{opacity:0}}
+main{width:min(100vw,177.77777vh)!important}body{overflow:hidden}#pending65{position:fixed;inset:0;display:grid;place-items:center;background:#092035;color:white;font-size:3vw;z-index:8}main.wake8:has(#scan9[hidden]) #art{margin:auto}#scan9[hidden]{display:none!important}</style>
+<div id=scene><main><header><svg viewBox="0 0 110 62" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><path d="M24 24Q33 15 44 15H81a21 21 0 0 1 0 42H42Q30 57 24 48L6 57V16ZM51 15V5H66"/><path stroke-width="9" stroke-linecap="round" d="M43 36h.1M63 36h.1M83 36h.1"/></svg><div><span id="brand">씨월드 우도잠수함</span><small>JEJU SEAWORLD　/　YONGGUNG 51</small></div><time>2026년 12월 17일 목요일<b>12:35</b></time></header>
+<section><article><div class=label id=label></div><div class=large id=big></div><div class=eta id=eta></div><div id=art></div></article><div id=right></div></section><footer><b>이용 안내</b><span id=notice></span></footer><div id=meal><div class=feast><div><strong id=mealtime></strong><span>11:30 – 13:00</span></div>
+<svg id="diver7" viewBox="0 0 570 380" aria-label="다이버와 물고기들의 점심시간">
+<defs>
+<linearGradient id="wetsuit" x2="0" y2="1"><stop stop-color="#346893"/><stop offset="1" stop-color="#101f3a"/></linearGradient>
+<linearGradient id="glass7" x2="0" y2="1"><stop stop-color="#78efff"/><stop offset="1" stop-color="#199bbb"/></linearGradient>
+<g id="friend7">
+<path d="M-75 -3Q-123 -50 -110 -6L-111 8Q-120 45 -75 5" fill="currentColor"><animateTransform attributeName="transform" type="rotate" values="-9 -75 0;8 -75 0;-9 -75 0" dur=".52s" repeatCount="indefinite"/></path>
+<path fill="currentColor" d="M-69 -21Q-67 -48 -34 -25M-48 22Q-74 43 -72 16"/>
+<ellipse cx="-43" cy="0" rx="43" ry="28" fill="currentColor"/>
+<path fill="none" stroke="#fffbec" stroke-width="9" d="M-64 -21Q-74 -2 -62 21M-40 -27Q-52 -9 -43 27"/>
+<path fill="#061b35" opacity=".25" d="M-43 3Q-74 0 -58 15Q-49 21 -43 3"/>
+<g transform="translate(-103 -39) scale(1.29 1.56)"><g class="coat15"><path d="M18 16Q22 -5 49 -4Q69 -6 74 11L83 14Q82 17 76 17L58 15Q47 22 55 38L58 44L11 43Z" fill="#ffc32b" stroke="#e89414" stroke-width="1.4" stroke-linejoin="round"/><path d="M15 37H52M29 5Q40 -2 55 1" fill="none" stroke="#fff5b5" stroke-width="3"/><path d="M34 22Q15 29 26 34Q35 37 41 27" fill="#ffa11d"/><circle cx="48" cy="29" r="2" fill="#fff"/></g></g><circle cx="-19" cy="-7" r="11" fill="white"/><circle cx="-16" cy="-6" r="7.5" fill="#071d36"/><circle cx="-14" cy="-9" r="2.7" fill="#fff"/>
+<ellipse cx="-24" cy="9" rx="6" ry="3.5" fill="#ff8874"/>
+<ellipse cx="-3" cy="3" rx="4" ry="3" fill="#662e3c"><animate attributeName="ry" values="1;1;5;1" dur="1s" repeatCount="indefinite"/></ellipse>
+</g></defs>
+<g fill="#75edfa22" stroke="#abf4ff" stroke-width="1.6" id="bubbles7"></g>
+<g stroke="#092036" stroke-linejoin="round" stroke-linecap="round" stroke-width="5">
+<g><animateTransform attributeName="transform" type="rotate" values="-7 393 259;13 393 259;-7 393 259" dur="3s" repeatCount="indefinite"/>
+<path d="M388 216L455 286L510 268" fill="none" stroke-width="29"/>
+<path d="M494 258L537 228L560 260L507 283Z" fill="#50dccd"/></g>
+<g><animateTransform attributeName="transform" type="rotate" values="8 382 250;-8 382 250;8 382 250" dur="3s" repeatCount="indefinite"/>
+<path d="M374 244L404 299L455 318" fill="none" stroke-width="34"/>
+<path d="M444 326L452 303L535 300L524 339Z" fill="#ffca57"/><path d="M466 316L513 312" stroke="#ef9137"/></g>
+<g><animateTransform attributeName="transform" type="rotate" values="-2 248 187;3 248 187;-2 248 187" dur="4s" repeatCount="indefinite"/>
+<g transform="rotate(-22 431 191)"><rect x="415" y="110" width="45" height="136" rx="21" fill="#ffd169"/><path d="M426 135V219" stroke="#fff0b1"/><path d="M414 154H461M414 212H461" stroke-width="12"/></g>
+<path d="M323 163Q372 139 409 176L438 232L366 270L323 221Z" fill="url(#wetsuit)"/>
+<path d="M376 161L384 247M339 171L358 246" stroke="#071a34" stroke-width="11"/>
+<path d="M357 245L427 214" stroke-width="14"/><rect x="374" y="224" width="20" height="15" rx="4" fill="#ffd566" transform="rotate(-22 384 232)"/>
+<path d="M345 191Q322 213 292 201L258 188" fill="none" stroke-width="27"/>
+<path d="M340 187Q321 207 293 198L261 185" fill="none" stroke="#23557b" stroke-width="15"/>
+<path d="M275 182L262 200" stroke="#61dbce" stroke-width="9"/>
+<path fill="#ffd2ac" d="M257 203Q239 204 224 193Q218 185 230 184L245 187Q232 173 244 173L267 186Z" stroke-width="3"/>
+<circle cx="351" cy="107" r="73" fill="#102945"/>
+<path d="M308 56Q361 20 401 79" fill="none" stroke="#29577c" stroke-width="10"/>
+<ellipse cx="332" cy="121" rx="60" ry="51" fill="#ffc49b"/>
+<path d="M393 95L423 91" stroke="#ffd157" stroke-width="16"/>
+<rect x="265" y="80" width="132" height="64" rx="29" fill="#ffd05c"/>
+<rect x="274" y="89" width="114" height="46" rx="21" fill="url(#glass7)" stroke-width="3"/>
+<path d="M289 118Q293 101 306 114M341 114Q350 101 358 115" stroke-width="5" fill="none"/>
+<path d="M317 98L308 110M327 98L320 106" stroke="white" stroke-width="4"/>
+<path d="M316 155C340 208 432 167 425 105" fill="none" stroke-width="9"/>
+<circle cx="316" cy="154" r="17" fill="#477194"/><circle cx="316" cy="154" r="7" fill="#a0f0ed" stroke-width="2"/>
+<path d="M400 183Q425 229 344 229" stroke-width="28" fill="none"/><path d="M400 180Q419 218 345 226" stroke-width="16" stroke="#28567c" fill="none"/>
+<path d="M301 214H350L345 256H308Z" fill="#6ee6d7"/><path d="M298 214H353" stroke="#f0fff9" stroke-width="9"/>
+<path fill="#ffd2ac" stroke-width="3" d="M357 219Q330 201 329 219Q310 243 356 238Z"/>
+</g></g>
+<g id="pellets7"></g>
+<g color="#ff9252"><animateTransform attributeName="transform" type="translate" values="118 180;118 180;190 199;111 173" keyTimes="0;.14;.47;1" dur="4s" repeatCount="indefinite"/><use href="#friend7"/></g>
+<g color="#65ceff"><animateTransform attributeName="transform" type="translate" values="105 282;169 236;91 280;105 282" keyTimes="0;.64;.94;1" dur="4s" repeatCount="indefinite"/><use href="#friend7" transform="scale(.76)"/></g>
+<g color="#ffdb60"><animateTransform attributeName="transform" type="translate" values="127 85;182 97;207 165;127 85" keyTimes="0;.22;.38;1" dur="4s" repeatCount="indefinite"/><use href="#friend7" transform="rotate(18) scale(.82)"/></g>
+</svg>
+<svg id=bowl7 viewBox="0 0 570 380" aria-hidden="true">
+<defs><linearGradient id=peach x2="0" y2="1"><stop stop-color="#ffd561"/><stop offset="1" stop-color="#ff7a46"/></linearGradient><clipPath id=bodyclip><ellipse cx="220" cy="159" rx="120" ry="89"/></clipPath></defs>
+<g id=air stroke="#a8f8ff" stroke-width="2" fill="#79ddea33"><circle cx="89" cy="98" r="11"/><circle cx="65" cy="57" r="5" style="animation-delay:-1s"/><circle cx="335" cy="52" r="7" style="animation-delay:-2s"/><circle cx="562" cy="154" r="5"/><circle cx="512" cy="90" r="14" style="animation-delay:-1s"/></g>
+<g id=nemo><path id=tail fill="#ff9357" d="M128 156 Q24 42 38 120L46 160Q15 282 128 172Z"/><path fill="#ff9550" d="M146 100Q164 14 248 79L183 112M154 224Q178 279 228 231"/>
+<ellipse cx="220" cy="159" rx="120" ry="89" fill="url(#peach)"/><g clip-path="url(#bodyclip)" fill="none" stroke="#fff4d9" stroke-width="25"><path d="M144 73 Q108 158 150 236M220 43Q175 121 222 266"/></g>
+<g class="coat15" stroke-linejoin="round"><path d="M101 139Q120 29 235 39Q312 38 327 85L360 94Q355 107 312 98Q255 77 235 128Q216 183 272 239L256 252L75 245Z" fill="#ffca28" stroke="#ec901c" stroke-width="5"/><path d="M88 219L246 224M165 71Q201 47 252 55" fill="none" stroke="#fff5b1" stroke-width="11" stroke-linecap="round"/><path d="M114 145Q189 103 245 109" stroke="#e9a115" fill="none" stroke-width="5"/><circle cx="218" cy="145" r="6" fill="white"/><circle cx="231" cy="205" r="6" fill="white"/><path d="M133 146L183 145L172 162L144 162Z" fill="#ef9318"/></g><path id=fin d="M220 168Q118 153 175 203Q214 216 220 168" fill="#ee7138"/>
+<circle cx="276" cy="130" r="28" fill="white"/><circle cx="284" cy="130" r="20" fill="#06263e"/><circle cx="291" cy="122" r="6" fill="white"/><ellipse cx="266" cy="171" rx="18" ry="8" fill="#fe6760"/>
+<ellipse id=lip cx="328" cy="159" rx="12" ry="16" fill="#642c38"/></g>
+<ellipse cx="450" cy="318" rx="105" ry="10" fill="#001a3488"/>
+<g fill="#fffdf1"><circle cx="391" cy="230" r="27"/><circle cx="425" cy="217" r="34"/><circle cx="460" cy="213" r="33"/><circle cx="504" cy="230" r="34"/></g>
+<g fill="#299a76"><rect x="417" y="192" width="11" height="14" rx="3" transform="rotate(30 417 192)"/><circle cx="473" cy="208" r="7"/><circle cx="401" cy="217" r="5"/></g>
+<path fill="#52decf" d="M355 235H545Q535 294 479 304V315H421V304Q365 292 355 235"/><path stroke="#ccffed" stroke-width="10" stroke-linecap="round" d="M355 234H545"/><path stroke="#0b8f99" stroke-width="7" d="M367 262H533"/>
+<g id=snack fill="ivory"><circle r="11"/><circle cx="8" cy="4" r="8"/><circle cx="-8" cy="3" r="7"/></g></svg></div>
+<div id=strip><div id=seaPart><small id=seaLabel></small><b id=atsea></b></div><div><small id=pmLabel></small><b id=pmtimes></b></div></div></div><a hidden id="scan9" href="visit.html" target="_blank"><img alt="meQR" id="qr65">이용 안내 · 예약<small>SCAN TO PLAN YOUR VISIT</small></a></main></div><div id="pending65">운항 정보를 확인하고 있습니다</div><script>
+const $=s=>document.getElementById(s),times='09:45 10:30 11:15 12:00 12:45 13:30 14:15 15:00 15:45 16:30'.split(' '),names=['돌돔','자리돔','쥐치','벵에돔','용치놀래기','모르겠어요']
+function fish(i){
+let c=['#e0eaf4','#ef9a73','#fae18b','#7acabd','#5bbadf','#a3aacc'][i],stripe=i===0?'<path d="M27 12l5 27m9-31 3 35M55 9l3 30" stroke="#253854" stroke-width="6"/>':i===4?'<path d="M21 26Q44 12 73 25" stroke="#fa9072" fill="none" stroke-width="5"/>':''
+return '<path d="M25 23L3 10L6 27L2 41L25 30M33 15L42 2L59 12M39 33L29 47L54 39" fill="'+c+'"/><ellipse cx="47" cy="25" rx="31" ry="17" fill="'+c+'"/>'+stripe+'<g class="coat15"><path d="M18 16Q22 -5 49 -4Q69 -6 74 11L83 14Q82 17 76 17L58 15Q47 22 55 38L58 44L11 43Z" fill="#ffc32b" stroke="#e89414" stroke-width="1.4" stroke-linejoin="round"/><path d="M15 37H52M29 5Q40 -2 55 1" fill="none" stroke="#fff5b5" stroke-width="3"/><path d="M34 22Q15 29 26 34Q35 37 41 27" fill="#ffa11d"/><circle cx="48" cy="29" r="2" fill="#fff"/></g><circle cx="65" cy="21" r="4" fill="#13233c"/><circle cx="66" cy="20" r="1.4" fill="white"/>'+(i===5?'<text x="40" y="34" font-weight="bold" font-size="25" fill="#13233c">?</text>':'')
+}
+function ship8(){return `<g class="swim"><g transform="translate(-84 1)"><defs>
+<linearGradient id="ivory8" x2="0" y2="1"><stop stop-color="#c2e6f1"/><stop offset=".23" stop-color="white"/><stop offset=".65" stop-color="#f4fbff"/><stop offset="1" stop-color="#94bdd2"/></linearGradient><linearGradient id="blue11" x2="0" y2="1"><stop stop-color="#003062"/><stop offset=".3" stop-color="#198adf"/><stop offset=".65" stop-color="#0863be"/><stop offset="1" stop-color="#002760"/></linearGradient>
+<linearGradient id="cap11" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".66" stop-color="#f1fbff"/><stop offset="1" stop-color="#92b8ce"/></linearGradient>
+<linearGradient id="glass11" x2=".8" y2="1"><stop stop-color="#4bcbef"/><stop offset=".5" stop-color="#103c63"/><stop offset=".51" stop-color="#021931"/><stop offset="1" stop-color="#095583"/></linearGradient></defs>
+<g transform="translate(0 2) skewY(3)">
+<path d="M25 88H483Q536 88 530 128Q528 165 470 163L77 153Q25 152 25 88" fill="url(#blue11)"/>
+<g transform="translate(4 -45) skewY(.85) translate(548 0) scale(-1 1)"><path fill="url(#ivory8)" d="M0 126Q12 106 68 103L113 101L141 43H185Q169 65 217 98L442 95C495 95 527 109 527 132Q526 145 456 146H90Q20 145 0 126Z"/><path stroke="#ddfaff" stroke-width="2" fill="none" d="M154 44V22H170V35M160 23V10M207 99V73H405V95M208 80H405M208 88H405M236 74V97M267 74V97M300 74V97M334 74V97M373 74V97"/><path fill="white" d="M292 97V84Q292 80 300 80H332V97M390 96V72H407L418 96"/></g><path d="M26 89Q30 100 96 100L493 108Q550 106 551 89" fill="none" stroke="#122739" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="492" cy="134" rx="22" ry="17" fill="url(#glass11)" stroke="#b1d4e4" stroke-width="5"/><path d="M492 117V151M470 134H514" stroke="#507fa4" stroke-width="2"/>
+<path d="M533 133L735 90V191L533 141" fill="#fffac0" opacity=".13"/>
+<g transform="translate(65 121.0)"><ellipse rx="13" ry="16" fill="url(#glass11)" stroke="#a9d8fc" stroke-width="3"/><circle cx="-4" cy="-6" r="3" fill="#aceeff"/></g><g transform="translate(99 121.64)"><ellipse rx="13" ry="16" fill="url(#glass11)" stroke="#a9d8fc" stroke-width="3"/><circle cx="-4" cy="-6" r="3" fill="#aceeff"/></g><g transform="translate(133 122.28)"><ellipse rx="13" ry="16" fill="url(#glass11)" stroke="#a9d8fc" stroke-width="3"/><circle cx="-4" cy="-6" r="3" fill="#aceeff"/><g class="peek8"><animateTransform attributeName="transform" type="scale" values="1 0;1 1;1 1;1 0;1 1;1 1;1 0;1 0" keyTimes="0;.05;.42;.45;.48;.72;.78;1" dur="5s" begin="-0.64s" repeatCount="indefinite"/><ellipse cx="-5" rx="4" ry="6" fill="white"/><ellipse cx="5" rx="4" ry="6" fill="white"/><circle cx="-3" r="2.5"/><circle cx="7" r="2.5"/></g></g><g transform="translate(167 122.92)"><ellipse rx="13" ry="16" fill="url(#glass11)" stroke="#a9d8fc" stroke-width="3"/><circle cx="-4" cy="-6" r="3" fill="#aceeff"/></g><g transform="translate(201 123.56)"><ellipse rx="13" ry="16" fill="url(#glass11)" stroke="#a9d8fc" stroke-width="3"/><circle cx="-4" cy="-6" r="3" fill="#aceeff"/></g><g transform="translate(235 124.2)"><ellipse rx="13" ry="16" fill="url(#glass11)" stroke="#a9d8fc" stroke-width="3"/><circle cx="-4" cy="-6" r="3" fill="#aceeff"/></g><g transform="translate(269 124.84)"><ellipse rx="13" ry="16" fill="url(#glass11)" stroke="#a9d8fc" stroke-width="3"/><circle cx="-4" cy="-6" r="3" fill="#aceeff"/><g class="peek8"><animateTransform attributeName="transform" type="scale" values="1 0;1 1;1 1;1 0;1 1;1 1;1 0;1 0" keyTimes="0;.05;.42;.45;.48;.72;.78;1" dur="5s" begin="-1.92s" repeatCount="indefinite"/><ellipse cx="-5" rx="4" ry="6" fill="white"/><ellipse cx="5" rx="4" ry="6" fill="white"/><circle cx="-3" r="2.5"/><circle cx="7" r="2.5"/></g></g><g transform="translate(303 125.48)"><ellipse rx="13" ry="16" fill="url(#glass11)" stroke="#a9d8fc" stroke-width="3"/><circle cx="-4" cy="-6" r="3" fill="#aceeff"/></g><g transform="translate(337 126.12)"><ellipse rx="13" ry="16" fill="url(#glass11)" stroke="#a9d8fc" stroke-width="3"/><circle cx="-4" cy="-6" r="3" fill="#aceeff"/></g><g transform="translate(371 126.76)"><ellipse rx="13" ry="16" fill="url(#glass11)" stroke="#a9d8fc" stroke-width="3"/><circle cx="-4" cy="-6" r="3" fill="#aceeff"/><g class="peek8"><animateTransform attributeName="transform" type="scale" values="1 0;1 1;1 1;1 0;1 1;1 1;1 0;1 0" keyTimes="0;.05;.42;.45;.48;.72;.78;1" dur="5s" begin="-2.88s" repeatCount="indefinite"/><ellipse cx="-5" rx="4" ry="6" fill="white"/><ellipse cx="5" rx="4" ry="6" fill="white"/><circle cx="-3" r="2.5"/><circle cx="7" r="2.5"/></g></g><g transform="translate(405 127.4)"><ellipse rx="13" ry="16" fill="url(#glass11)" stroke="#a9d8fc" stroke-width="3"/><circle cx="-4" cy="-6" r="3" fill="#aceeff"/></g><g transform="translate(439 128.04)"><ellipse rx="13" ry="16" fill="url(#glass11)" stroke="#a9d8fc" stroke-width="3"/><circle cx="-4" cy="-6" r="3" fill="#aceeff"/></g><g stroke="#a6cee2" stroke-width="5" fill="none" stroke-linecap="round"><path d="M41 142L449 153Q490 180 542 145Q564 162 515 179Q492 186 443 180L53 168Z"/><path d="M67 143l9 25"/><path d="M105 144l9 25"/><path d="M143 145l9 25"/><path d="M181 146l9 25"/><path d="M219 147l9 25"/><path d="M257 148l9 25"/><path d="M295 149l9 25"/><path d="M333 150l9 25"/><path d="M371 151l9 25"/><path d="M409 152l9 25"/><path d="M447 153l9 25"/><path d="M446 155L467 181M515 159L532 171"/></g></g></g></g>`}
+function friends8(){
+ let s='<g class="school8">'
+ for(let i=0;i<9;i++)s+='<g><animateTransform attributeName="transform" type="translate" values="-120 '+(60+i%3*40)+';370 '+(36+i%3*32)+';830 '+(60+i%3*37)+'" dur="11s" begin="-'+(i*1.17)+'s" repeatCount="indefinite"/><g transform="scale(.63)">'+fish(i%5)+'</g></g>'
+ for(let i=0;i<13;i++)s+='<g transform="translate('+(110+i*49)+' '+(48+73*i%320)+')"><path fill="#fff8cc" d="M0 -12L3 -3L11 0L3 3L0 12L-3 3L-11 0L-3 -3Z"><animate attributeName="opacity" values="0;0;1;0;0" dur="3s" begin="-'+(i*.67)+'s" repeatCount="indefinite"/></path></g>'
+ return s+'</g>'
+}
+function ocean(prefix){
+let s='<defs><linearGradient id="water" x2="0" y2="1"><stop stop-color="#125173"/><stop offset=".52" stop-color="#087c96"/><stop offset="1" stop-color="#052241"/></linearGradient><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff99c"/><stop offset=".5" stop-color="#ffc442"/><stop offset="1" stop-color="#e68228"/></linearGradient></defs><rect width="800" height="440" fill="url(#water)"/><path d="M585 0L178 438H340L655 0M716 0L460 440H525L750 0M782 0L641 440H790L800 0" fill="#8cf5ec" opacity=".13"/><path d="M0 290Q88 300 180 381T510 380T800 300V440H0" fill="#08415a"/><path d="M0 367Q90 340 204 407T546 403T800 342V440H0" fill="#041f38"/>'
+for(let i=0;i<26;i++)s+='<circle cx="'+(24+i*147%760)+'" cy="'+(154+i*73%235)+'" r="'+(2+i%6)+'" stroke="#a1ffff" fill="none" opacity=".5"/>'
+for(let [x,y,k,n] of [[75,238,.76,4],[152,199,.52,1],[610,99,.91,0],[717,145,.54,1],[638,325,.79,2],[218,358,.58,0],[700,67,.44,4]])s+='<g transform="translate('+x+' '+y+') scale('+k+')">'+fish(n)+'</g>'
+s+=ship8()+friends8()
+for(let [x,y,k,c] of [[46,450,1.2,'#ff806e'],[113,456,.8,'#55d9c3'],[760,456,1.34,'#ee8965'],[678,450,.66,'#f6b35d']])s+='<path transform="translate('+x+' '+y+') scale('+k+')" stroke="'+c+'" stroke-width="10" fill="none" stroke-linecap="round" d="M0 0Q12 -50 0 -100M4 -35L-22 -62L-25 -87M6 -56L32 -81V-102M2 -78L-10 -111M23 -74L45 -80"/>'
+return s.replaceAll('id="water"', 'id="'+prefix+'Water"').replaceAll('url(#water)','url(#'+prefix+'Water) #125173').replaceAll('id="gold"','id="'+prefix+'Gold"').replaceAll('url(#gold)','url(#'+prefix+'Gold) #ffc442')}
+const svg=(w,h,s)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" style="max-width:100%;height:auto;font-family:system-ui,sans-serif">'+s+'</svg>'
+function night18(){
+ let s='<defs><radialGradient id="halo18"><stop stop-color="#ffe590" stop-opacity=".28"/><stop offset="1" stop-color="#ffe590" stop-opacity="0"/></radialGradient></defs><circle cx="195" cy="93" r="105" fill="url(#halo18)"/><path d="M206 43A50 50 0 1 0 244 115A51 51 0 0 1 206 43" fill="#ffdfa1"/>'
+ for(let i=0;i<30;i++)s+='<path transform="translate('+((i*171+11)%790)+' '+(15+(i*57%165))+') scale('+(i%4*.21+.33)+')" d="M0 -11L2 -2L10 0L2 2L0 11L-2 2L-10 0L-2 -2Z" fill="#fff1b9"><animate attributeName="opacity" values=".2;1;.2" dur="3s" begin="-'+i*.33+'s" repeatCount="indefinite"/></path>'
+ for(let j=0;j<3;j++)s+='<g transform="translate(0 '+(193+j*34)+')"><path fill="'+['#185373','#104464','#092d4d'][j]+'" d="M-400 0'+('q90 -30 180 0t180 0').repeat(6)+'v300h-2200Z"><animateTransform attributeName="transform" type="translate" from="0 0" to="'+(j===1?-360:360)+' 0" dur="'+(11+j*2)+'s" repeatCount="indefinite"/></path></g>'
+ s+='<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -11;0 0" dur="5s" repeatCount="indefinite"/>'+ship8().replace('class="swim"','transform="translate(205 188) scale(.74)"').replace('opacity=".13"','opacity=".13" class="lamp18"')+'</g>'
+ for(let [x,y,z,i] of [[61,318,1.45,1],[750,288,-1.6,2],[663,350,-1,4]]){
+ let face=fish(i).split('<circle cx="65"')[0]+'<path d="M60 21q5 7 11 0" stroke="#173353" fill="none" stroke-width="2.8" stroke-linecap="round"/>'
+ s+='<g transform="translate('+x+' '+y+')"><g><animateTransform attributeName="transform" type="rotate" values="-6;6;-6" dur="4s" begin="-'+i+'s" repeatCount="indefinite"/><g transform="scale('+z+' '+Math.abs(z)+')">'+face+'</g></g></g>'
+ }
+ for(let j=0;j<3;j++)s+='<text x="'+(607+j*24)+'" y="'+(152-j*31)+'" fill="#a2eeff" font-size="'+(22+j*8)+'" font-weight="bold">Z<animate attributeName="opacity" values=".1;1;.1" begin="-'+(3-j*.65)+'s" dur="3s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 8;6 -9;0 8" dur="4s" repeatCount="indefinite"/></text>'
+ return s
+}
+function sunrise19(){
+let a=`<defs>
+<linearGradient id="sky19" x2="0" y2="1"><stop stop-color="#12293f"/><stop offset=".36" stop-color="#765b80"/><stop offset=".72" stop-color="#f38c79"/><stop offset="1" stop-color="#ffe2a1"/></linearGradient>
+<linearGradient id="sea19" x2="0" y2="1"><stop stop-color="#2f99ac"/><stop offset=".38" stop-color="#075877"/><stop offset="1" stop-color="#05192f"/></linearGradient>
+<radialGradient id="shine19"><stop stop-color="#ffec9e"/><stop offset=".38" stop-color="#ffad55" stop-opacity=".75"/><stop offset="1" stop-color="#ff9247" stop-opacity="0"/></radialGradient>
+<clipPath id="below19"><rect y="185" width="800" height="255"/></clipPath></defs>
+<rect width="800" height="174" fill="url(#sky19)"/>
+<g><animateTransform attributeName="transform" type="translate" values="0 121;0 0;0 -6" keyTimes="0;.76;1" dur="8s" fill="freeze"/>
+<circle cx="458" cy="82" r="170" fill="url(#shine19)"/><circle cx="458" cy="82" r="48" fill="#fff5bd"/></g>
+<path fill="#fcd3aa" opacity=".5" d="M85 98Q145 89 266 98Q208 104 85 98M531 82Q630 72 737 83Q600 88 531 82M245 72Q293 67 366 74Z"/>
+<path fill="#604f69" d="M0 161L91 133L170 154L210 145L301 171L800 176V193H0"/>
+<path fill="#182f47" d="M0 170L108 164L194 151L247 137L286 116L298 106L333 111L354 107L369 113L402 111L425 103L450 108L467 101L485 105L501 98L512 103L522 126L540 131L547 148L590 161L632 168L800 173V180H0"/>
+<path fill="#35455c" d="M299 109L266 142L309 116L289 148L335 112L317 113ZM472 106L451 143L483 110L478 128L499 102L489 108ZM507 109L513 139L536 151L517 127Z"/>
+<g stroke="#302e46" stroke-width="3" fill="none" stroke-linecap="round"><animateTransform attributeName="transform" type="translate" values="-60 5;44 -5;-60 5" dur="26s" repeatCount="indefinite"/><path d="M247 75q9 -2 16 6q6 -11 16 -10M291 55q7 -1 11 5q6 -9 13 -7M311 81q6 0 10 4q4 -7 10 -6"/></g>
+<rect y="173" width="800" height="267" fill="url(#sea19)"/>
+<path fill="#182f47" d="M0 171H700L659 174L573 175L514 179L471 178L396 182L304 179L248 180L183 176L0 174Z"/>
+<path fill="#16364b" opacity=".52" d="M0 173H674L560 179L465 187L366 189L279 183L0 175Z"/>
+<path fill="none" stroke="#90c5c9" stroke-opacity=".55" stroke-linecap="round" d="M112 176h54m36 3h39m40 3h16m39 1h40m87 -1h39m29 -2h20m30 -3h57"/>
+<g clip-path="url(#below19)">
+<path opacity=".08" fill="#fffbd5" d="M343 174L170 440H296L400 174M528 174L492 440H542L557 174M584 174L635 440H679L600 174"/>
+<g stroke="#ffe7a9" stroke-linecap="round"><animate attributeName="opacity" values=".05;1" dur="6s" fill="freeze"/>`
+for(let i=0;i<25;i++)a+='<path d="M'+(390+i*31%105)+' '+(190+2.1*i)+'h'+(15+i*17%65)+'" stroke-width="2"><animate attributeName="opacity" values=".1;1;.1" dur="3s" begin="-'+i*.37+'s" repeatCount="indefinite"/></path>'
+a+='</g>'
+for(let j=0;j<18;j++)a+='<circle cx="'+(60+j*127%680)+'" cy="450" r="'+(2+j%5)+'" fill="none" stroke="#bfefff" opacity=".44"><animate attributeName="cy" values="450;180" dur="11s" begin="-'+j*1.23+'s" repeatCount="indefinite"/></circle>'
+const shoal=[
+[1,21,1,.69,230,306,180,241,203],[-1,26,5,.58,308,201,266,330,213],
+[1,18,8,.6,330,408,395,414,290],[-1,23,14,.72,262,352,409,408,360],
+[1,21.4,2.45,.45,248,332,219,256,191],[1,20.8,.25,.54,205,257,183,216,286],
+[-1,25.4,3.5,.74,263,194,207,298,254],[-1,26,6.8,.43,315,245,280,358,280],
+[1,18.6,9.5,.42,384,315,410,360,213],[-1,22,12.6,.53,223,329,392,346,228],
+[-1,16,13,.62,328,224,211,183,305],[1,29,16,.79,289,400,312,206,325]]
+shoal.forEach(([dir,d,offset,z,y,u,v,w,end],i)=>{
+ const path='M-85 '+y+' C90 '+u+' 230 '+v+' 395 '+((v+w)/2)+' S665 '+w+' 890 '+end
+ a+='<g '+(i>=4?'class="school8" ':'')+'transform="'+(dir<0?'translate(800 0) scale(-1 1)':'translate(0 0)')+'"><g><animateMotion path="'+path+'" rotate="auto" dur="'+d+'s" begin="-'+offset+'s" repeatCount="indefinite"/><g transform="scale('+z+')"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 -9;0 0;0 7;0 0" dur="'+(2.8+i*.21)+'s" repeatCount="indefinite"/>'+fish(i%5)+'</g></g></g></g>'
+})
+a+=ship8().replace('class="swim"','transform="translate(218 251) scale(.79)"').replace('<g transform="translate(-84 1)">','<animateTransform attributeName="transform" additive="sum" type="translate" values="-12 2;24 -9;-12 2" dur="10s" repeatCount="indefinite"/><g transform="translate(-84 1)">')
+
+return a+'</g>'
+}
+function scene16(k){if(k===4)return sunrise19();
+ if(k===3)return night18()
+ if(!k)return ocean('sub')
+ let s='<defs><linearGradient id="depth16" x2="0" y2="1"><stop stop-color="#0d3a50"/><stop offset="1" stop-color="#041f39"/></linearGradient></defs><rect width="800" height="440" fill="url(#depth16)"/>'
+ if(k===1){
+ s+='<g class="coat15">';for(let i=0;i<45;i++)s+='<path d="M'+(i*83%900)+' -20l-8 20" stroke="#a1dfff" opacity=".45" stroke-width="3"><animateTransform attributeName="transform" type="translate" from="0 0" to="-90 300" dur=".95s" begin="-'+i*.123+'s" repeatCount="indefinite"/></path>'
+ s+='</g>';for(let j=0;j<3;j++)s+='<g transform="translate(0 '+(212+j*36)+')"><path fill="'+['#55c5cf','#146789','#093c59'][j]+'" d="M-400 0'+('q50 -62 100 0t100 0').repeat(9)+'v300h-1800Z"><animateTransform attributeName="transform" type="translate" from="0 0" to="'+(j===1?-200:200)+' 0" dur="'+(3+j)+'s" repeatCount="indefinite"/></path></g>'
+ s+='<g><g class="coat15"><animateTransform attributeName="transform" type="translate" values="0 4;0 -9;0 4" dur="3s" repeatCount="indefinite"/><path d="M396 39V336q0 38 -30 12" stroke="#dffafa" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M157 198Q200 65 396 54Q577 56 636 198Q581 163 524 198Q464 165 396 198Q322 165 267 198Q210 163 157 198" fill="#ffb32b"/><path d="M267 198Q281 80 396 54Q492 65 524 198Q464 165 396 198Q322 165 267 198" fill="#ffdf65"/><circle cx="396" cy="51" r="12" fill="#ffc038"/></g>'
+ for(const [x,y,z,i] of [[150,251,2.6,1],[632,241,-2.6,4],[535,322,-1.7,3]])s+='<g transform="translate('+x+' '+y+') scale('+z+' '+Math.abs(z)+')">'+fish(i)+'</g>'
+ return s+'</g>'
+ }
+ s+=ship8().replace('class="swim"','transform="translate(93 110) scale(.89)"')
+ s+='<g transform="translate(250 18) scale(.89)"><animateTransform attributeName="transform" additive="sum" type="translate" values="0 0;0 -12;0 0" dur="4s" repeatCount="indefinite"/><defs><linearGradient id="suit16" x2="0" y2="1"><stop stop-color="#346893"/><stop offset="1" stop-color="#101f3a"/></linearGradient><linearGradient id="glass16" x2="0" y2="1"><stop stop-color="#78efff"/><stop offset="1" stop-color="#199bbb"/></linearGradient></defs><g stroke="#092036" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"><g><animateTransform attributeName="transform" type="rotate" values="-7 393 259;13 393 259;-7 393 259" dur="3s" repeatCount="indefinite"/><path d="M388 216L455 286L510 268" fill="none" stroke-width="29"/><path d="M494 258L537 228L560 260L507 283Z" fill="#50dccd"/></g><g><animateTransform attributeName="transform" type="rotate" values="8 382 250;-8 382 250;8 382 250" dur="3s" repeatCount="indefinite"/><path d="M374 244L404 299L455 318" fill="none" stroke-width="34"/><path d="M444 326L452 303L535 300L524 339Z" fill="#ffca57"/><path d="M466 316L513 312" stroke="#ef9137"/></g><g><animateTransform attributeName="transform" type="rotate" values="-2 248 187;3 248 187;-2 248 187" dur="4s" repeatCount="indefinite"/><g transform="rotate(-22 431 191)"><rect x="415" y="110" width="45" height="136" rx="21" fill="#ffd169"/><path d="M426 135V219" stroke="#fff0b1"/><path d="M414 154H461M414 212H461" stroke-width="12"/></g><path d="M323 163Q372 139 409 176L438 232L366 270L323 221Z" fill="url(#suit16)"/><path d="M376 161L384 247M339 171L358 246" stroke="#071a34" stroke-width="11"/><path d="M357 245L427 214" stroke-width="14"/><rect x="374" y="224" width="20" height="15" rx="4" fill="#ffd566" transform="rotate(-22 384 232)"/><path d="M345 191Q322 213 292 201L258 188" fill="none" stroke-width="27"/><path d="M340 187Q321 207 293 198L261 185" fill="none" stroke="#23557b" stroke-width="15"/><path d="M275 182L262 200" stroke="#61dbce" stroke-width="9"/><path fill="#ffd2ac" d="M257 203Q239 204 224 193Q218 185 230 184L245 187Q232 173 244 173L267 186Z" stroke-width="3"/><circle cx="351" cy="107" r="73" fill="#102945"/><path d="M308 56Q361 20 401 79" fill="none" stroke="#29577c" stroke-width="10"/><ellipse cx="332" cy="121" rx="60" ry="51" fill="#ffc49b"/><path d="M393 95L423 91" stroke="#ffd157" stroke-width="16"/><rect x="265" y="80" width="132" height="64" rx="29" fill="#ffd05c"/><rect x="274" y="89" width="114" height="46" rx="21" fill="url(#glass16)" stroke-width="3"/><path d="M289 118Q293 101 306 114M341 114Q350 101 358 115" stroke-width="5" fill="none"/><path d="M317 98L308 110M327 98L320 106" stroke="white" stroke-width="4"/><path d="M316 155C340 208 432 167 425 105" fill="none" stroke-width="9"/><circle cx="316" cy="154" r="17" fill="#477194"/><circle cx="316" cy="154" r="7" fill="#a0f0ed" stroke-width="2"/><path d="M400 183Q425 229 344 229" stroke-width="28" fill="none"/><path d="M400 180Q419 218 345 226" stroke-width="16" stroke="#28567c" fill="none"/><g transform="translate(239 193) rotate(-36)"><path d="M0 25V-19" stroke="#c0e8fc" stroke-width="12"/><path d="M-15 -34Q-29 -9 0 -7Q27 -8 14 -34L7 -21H-6Z" fill="#c0e8fc" stroke-width="3"/></g></g></g></g>'
+ for(let j=0;j<4;j++)s+='<path transform="translate('+(419+j*13)+' '+(148+j%2*36)+')" fill="#ffe786" d="M0 -15L4 -4L14 0L4 4L0 15L-4 4L-14 0L-4 -4Z"><animate attributeName="opacity" values="0;1;0" dur="1.4s" begin="-'+j*.3+'s" repeatCount="indefinite"/></path>'
+ for(let j=0;j<3;j++)s+='<g transform="translate('+(160+j*87)+' 364)"><circle r="29" fill="#165966"/><path d="M-14 0l10 11 19 -22" stroke="#74ffe2" stroke-width="7" stroke-linecap="round" fill="none"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="4s" begin="-'+(4-j*.9)+'s" repeatCount="indefinite"/></path></g>'
+ s+='<g><animateTransform attributeName="transform" type="translate" values="100 64;234 52;234 52;100 64" keyTimes="0;.42;.58;1" dur="8s" begin="-3s" repeatCount="indefinite"/><g transform="scale(1.45)">'+fish(1)+'</g><g transform="translate(110 39) rotate(13)"><path d="M-1 -4H50Q60 -22 78 -12L62 -5V5L78 12Q60 22 50 5H-1Z" fill="#cef1ff" stroke="#225673" stroke-width="3"/><path d="M6 0H42" stroke="#5898ad" stroke-width="3"/></g><path fill="#ffce37" d="M46 19Q53 -18 89 -6Q104 -2 104 19H114V26H38V19Z"/><path d="M71 12V-5" stroke="#fff4b3" stroke-width="6" stroke-linecap="round"/></g>'
+ s+='<g><animateTransform attributeName="transform" type="translate" values="594 346;570 331;594 346" dur="4s" repeatCount="indefinite"/><g transform="scale(-1.3 1.3)">'+fish(4)+'</g><g transform="translate(-98 36) rotate(38)"><animateTransform attributeName="transform" additive="sum" type="rotate" values="-9;10;-9" dur="4s" repeatCount="indefinite"/><path d="M-52 -11L-240 -51V51L-52 11Z" fill="#fff69d" opacity=".31"/><rect x="-42" y="-8" width="44" height="16" rx="6" fill="#ffb321"/><path d="M-34 -8L-55 -16V16L-34 8Z" fill="#ffe374"/><ellipse cx="-55" rx="5" ry="15" fill="#fffeda"/></g></g>'
+ return s
+}
+
+let sceneKey16=-1
+const tr=[
+'씨월드 우도잠수함|다음 출항|출항까지 #분|오늘의 운항 현황|성산항 왕복 · 약 80분|출항|입항 예정|상태|발권 중|탑승 중|예약 가능|마감 임박|예약 마감|운항 중|정요금|성인·청소년|소인|해양도립공원료 별도|잠수함 운항 안내|전 항차 결항|기상 악화|오늘 잠수함 운항을 쉽니다.|예약 변경은 예약실로 문의해 주세요.|예약 및 변경 문의|정기 안전검사|휴항 기간|운항 재개 예정|안전한 운항을 위해 선박을 점검합니다.|우도잠수함|운항 종료|오늘의 운항을 마쳤습니다.|함께해 주셔서 감사합니다.|오늘의 운항|다음 출항 없음|입항까지 #분|운항 일정 확인 중|오늘의 항차|출항 전|성산항|1월 22일 (금)|1월 9일 (토) ~ 1월 21일 (목)',
+'牛岛潜水艇|下次出发|距出发 # 分钟|今日航班|城山港往返 · 约80分钟|出发|预计返回|状态|正在售票|正在登船|可预约|即将售罄|预约已满|航行中|标准票价|成人及青少年|儿童|海洋道立公园门票另付|潜水艇运营公告|全天停航|天气恶劣|今日暂停运营。|感谢您的理解。|预约及变更|定期安全检查|停航日期|预计复航|为确保安全，船舶将接受定期检查。|牛岛潜水艇|今日结束|今日航班已结束。|感谢您的光临！|今日航班|无后续航班|距返港 # 分钟|航班待确认|今日航班|等待出发|城山港|1月22日（周五）|1月9日（周六）至21日（周四）',
+'Udo Submarine|Next departure|Leaves in # min|Today’s departures|Seongsan · 80 min round trip|Departure|Est. return|Status|Ticketing|Boarding|Available|Almost full|Booking closed|Underway|Fares|Adult / Teen|Child|Marine park fee extra|Submarine service notice|Cancelled|Bad weather|All trips cancelled today.|Thank you for understanding.|Bookings & changes|Safety inspection|Service paused|Resumes|Annual vessel safety checks.|Udo Submarine|Closed|No more trips today.|Thank you for joining us!|Today’s service|No more trips|Return in # min|Schedule pending|Today’s trips|Before departure|Seongsan|Fri, Jan 22|Sat, Jan 9 – Thu, Jan 21'
+].map(s=>s.split('|'))
+let manual17=0,lang=0,phase=0,elapsed=0,mode=0,live=null,offset=0,received=0
+const cfg={reasons:[]}
+const m=t=>+t.slice(0,2)*60 + +t.slice(3),fmt=v=>String(Math.floor(v/60)%24).padStart(2,'0')+':'+String(Math.floor(v%60)).padStart(2,'0')
+const extra=[
+['오늘 출항 종료','입항 중','우도 앞바다의 너울이 강해 오늘은 고객님의 안전을 위해 잠수함 운항을 쉽니다.','발걸음해 주신 고객님께 너른 양해를 부탁드립니다.','예약 변경은 아래 번호로 문의해 주세요.','마지막 항차','입항 예정','이용해 주셔서 감사합니다.'],
+['今日发船已结束','即将靠港','潜水艇航行区域风浪较大，为保障您的安全，今日暂停运营。','感谢您的理解。','','末班船','预计返回','感谢您的光临！'],
+['No more departures','Arriving','High waves along our route make it unsafe to sail today.','Thank you for understanding.','','Final trip','Est. return','Thank you for visiting!']]
+const greetings=[
+['제주의 푸른 바다가 여러분의 마음에 오래도록 머물길 바랍니다.','愿济州的碧海长留在您的心中。','May the blue of Jeju stay with you.'],
+['오늘 만난 바닷속 친구들과의 추억, 오래오래 간직해 주세요.','愿今天与海底朋友相遇的回忆长伴您左右。','May you always remember the friends you met beneath the waves.'],
+['바다 아래에서 만난 작은 설렘이 남은 여행길에도 함께하길 바랍니다.','愿海底的惊喜伴您一路同行。','Take a little underwater wonder with you on the rest of your journey.'],
+['다음에 다시 만날 때까지, 우도의 바다가 이곳에서 기다릴게요.','牛岛的海，期待与您再次相见。','Until we meet again, the waters of Udo will be waiting.']]
+let seed=crypto.getRandomValues(new Uint32Array(1))[0]
+try{seed=Number(localStorage.udoSeed5||seed);localStorage.udoSeed5=seed}catch{}
+const choices=new Map()
+function greeting(d){
+ if(!choices.has(d)){
+ let index=-1,prev=-1
+ try{index=Number(localStorage.getItem('bye5'+d)??-1);prev=Number(localStorage.getItem('bye5'+new Date(Date.parse(d)-86400000).toISOString().slice(0,10))??-1)}catch{}
+ if(!greetings[index]){let options=[0,1,2,3].filter(x=>x!==prev);index=options[Math.floor(Math.random()*options.length)];try{localStorage.setItem('bye5'+d,index)}catch{}}
+ choices.set(d,index)}
+ return greetings[choices.get(d)][lang]
+}
+let peek=0,mealDays=new Map()
+function dailyScene(d){
+ if(mealDays.has(d))return mealDays.get(d)
+ let v=Math.random()<.5?'fish':'diver'
+ try{const key='udoMeal7-'+d;v=localStorage.getItem(key)||v;localStorage.setItem(key,v)}catch{}
+ mealDays.set(d,v);return v
+}
+for(let i=0;i<9;i++){
+ const x=i%2?290:302
+ $('bubbles7').innerHTML+='<circle r="'+(3+i%4*1.9)+'"><animate attributeName="cx" values="'+x+';253;262;243" dur="3.4s" begin="-'+i*.38+'s" repeatCount="indefinite"/><animate attributeName="cy" values="153;15" dur="3.4s" begin="-'+i*.38+'s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.9;.55;0" dur="3.4s" begin="-'+i*.38+'s" repeatCount="indefinite"/></circle>'
+}
+for(const [x,y,t] of [[190,199,.47],[169,236,.64],[207,165,.38]]){
+ $('pellets7').innerHTML+='<circle r="5" fill="#ffdf7a"><animate attributeName="cx" values="237;237;'+x+';'+x+'" keyTimes="0;.14;'+t+';1" dur="4s" repeatCount="indefinite"/><animate attributeName="cy" values="188;188;'+y+';'+y+'" keyTimes="0;.14;'+t+';1" dur="4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.14;.17;'+(t-.03)+';'+t+';1" dur="4s" repeatCount="indefinite"/></circle>'
+}
+function draw(){
+ 
+ if(!live)return
+ const now=new Date(Date.now()+offset+32400000),day=now.toISOString().slice(0,10),real=true,date=day
+ if(day!==live.day||Date.now()-received>45000){$('pending65').hidden=false;$('pending65').textContent='운항 정보 재확인 중';return}
+ $('pending65').hidden=true
+ const t=tr[lang],v=now.getUTCHours()*60+now.getUTCMinutes()+now.getUTCSeconds()/60
+ manual17=live.notice;cfg.reasons=live.reasons
+ const list=[...new Set([...Object.keys(live.slots),...Object.keys(live.actual)])].sort().map(time=>{
+ const actual=Date.parse(live.actual[time]),sailed=Number.isFinite(actual)
+ return {time,sailed,d:sailed?(actual-Date.parse(day+'T00:00:00+09:00'))/60000:m(time),state:+live.slots[time]||10}
+ }).filter(x=>x.sailed||!live.held.includes(x.time))
+ const rows=list.filter(x=>!x.sailed||x.d+80>v),next=rows.find(x=>!x.sailed&&x.d>v),current=rows.find(x=>x.sailed)
+ let k=manual17||((v<420||list.length&&!rows.length)?3:0)
+ const wake=!k&&!list.length
+ const stage=document.querySelector('main')
+ const key16=wake?4:k||0
+ if(sceneKey16!==key16){sceneKey16=key16;$('art').innerHTML=svg(800,440,scene16(key16).replace(/<rect width="800" height="440"[^>]*>/,""));stage.classList.toggle('special16',key16>0&&key16<4);stage.dataset.special=key16}
+ stage.classList.toggle('wake8',wake);stage.classList.toggle('spark8',wake&&live.clear===true)
+ if(wake){
+ document.querySelector('main').classList.remove('meal');document.documentElement.lang='ko';$('brand').textContent=tr[0][0];document.querySelector('time').innerHTML=date.replaceAll('-','.')+'　KST<b>'+fmt(v%1440)+'</b>'
+ $('label').textContent='우도잠수함';$('big').textContent='운항 확인 중';$('big').style.fontSize='4.4cqw';$('eta').textContent=''
+ if(!$('right').querySelector('.dot8'))$('right').innerHTML='운항 확인 중입니다 <span class="dot8" style="--d:0s">.</span><span class="dot8" style="--d:.18s">.</span><span class="dot8" style="--d:.36s">.</span>'
+ const f=document.querySelector('footer');f.className='closed';f.innerHTML='<b>예약실</b><span>064-784-2333</span>';return}
+ document.documentElement.lang=['ko','zh-Hans','en'][lang]
+ $('brand').textContent=t[0];document.querySelector('time').innerHTML=date.replaceAll('-','.')+'　KST<b>'+fmt(v%1440)+'</b>'
+ $('label').textContent=k===1?t[32]:k===2?t[24]:k===3?t[32]:next?t[1]:current?(v>=current.d+65?extra[lang][1]:t[13]):t[36]
+ $('big').textContent=k===1?t[19]:k===2?'1.9 – 1.21':k===3?t[29]:next?next.time:current?fmt(current.d):'—'
+ $('big').style.fontSize=k?(lang===2?'4.7cqw':'4.55cqw'):'8.3cqw'
+ $('eta').textContent=k===2?'2027':k===1?'':k?t[38]:next?t[2].replace('#',Math.ceil(next.d-v)):current?t[34].replace('#',Math.ceil(current.d+80-v)):t[35]
+ if(!k&&!current&&!next){$('big').textContent='—';$('eta').textContent=''}
+ const e=extra[lang],last=rows.slice().sort((a,b)=>a.d-b.d).at(-1),final=!k&&last&&rows.every(x=>x.sailed)&&v>=last.d+5
+ if(final){
+ $('label').textContent=e[6]
+ $('big').textContent=fmt(last.d+80)
+ $('eta').textContent=t[34].replace('#',Math.ceil(last.d+80-v))
+ }
+ const right=$('right'),foot=document.querySelector('footer')
+ foot.className=k||final?'closed':''
+ const price=n=>lang===0?n+'원':'₩'+n
+ foot.innerHTML=k||final?lang?'<span style="font-size:2.1cqw">'+(k===1||k===2?e[3]:e[7])+'</span>':'<b>'+t[23]+'</b><span>064-784-2333</span>':'<b>'+t[14]+'</b><span>'+t[15]+'　<strong>'+price('55,000')+'</strong></span><span>'+t[16]+'　<strong>'+price('35,000')+'</strong></span><span>'+t[17]+'</span>'
+ const lunch=!k&&live.meal&&v>=690&&v<780&&!list.some(x=>['12:00','12:45'].includes(x.time))
+ document.querySelector('main').classList.toggle('meal',lunch);if(lunch){
+ document.querySelector('main').classList.add('meal')
+ $('meal').classList.toggle('diving',real?dailyScene(day)==='diver':peek?peek===1:dailyScene(date)==='diver');$('mealtime').textContent=['점심시간','午休时间','Lunch break'][lang]
+ const sailing=rows.filter(r=>r.sailed)
+ $('seaPart').hidden=!sailing.length
+ $('seaLabel').textContent=sailing.map(r=>t[6]+' '+fmt(r.d+80)).join(' / ')
+ $('atsea').textContent=sailing.map(r=>r.time+'  '+(v>=r.d+65?e[1]:t[13])).join('   ')
+ $('pmLabel').textContent=['오후 예약 가능 시간','下午可预约班次','Afternoon availability'][lang]
+ const pm=rows.filter(r=>!r.sailed&&r.d>=780&&r.state!==12).map(r=>r.time)
+ $('pmtimes').textContent=pm.join('  ·  ')||['예약 가능 항차 없음','暂无可预约班次','No trips available'][lang]
+ $('pmtimes').style.fontSize=pm.length>4?'2.12cqw':pm.length>3?'2.85cqw':'3.35cqw'
+ return
+ }
+ if(k){
+ right.innerHTML='<h1>'+t[k===3?28:18]+'</h1><div class=alert></div>'
+ const alert=right.lastChild
+ const line=(tag,str,c='')=>{let x=document.createElement(tag);x.textContent=str;x.className=c;alert.append(x)}
+ if(k===1){line('b',t[19]);line('p',cfg.reasons[lang]||e[2]);if(!lang){line('p',e[3]);line('p',e[4])}}
+ if(k===2){line('b',t[24]);line('p',t[27]);line('p',t[25]+'　'+t[40]);line('p',t[26]+'　'+t[39],'highlight')}
+ if(k===3){line('b',t[30]);line('p',greeting(real&&v<420?new Date(+now-86400000).toISOString().slice(0,10):date));line('p',t[31],'highlight')}
+ const box18=stage.querySelector('section'),art18=$('art')
+ art18.style.width=''
+ const room=box18.getBoundingClientRect().bottom-right.getBoundingClientRect().bottom
+ if(art18.offsetHeight>room)art18.style.width=Math.max(0,room*800/440)+'px'
+ return
+ }
+ if(final){$('label').textContent=e[5]+' · '+e[6]}
+ const pages=Math.max(1,Math.ceil(rows.length/4)),page=Math.floor(elapsed/6)%pages
+ right.innerHTML='<div class=line><h1>'+(final?e[0]:t[3])+'</h1><span>'+(pages>1?(page+1)+' / '+pages:t[4])+'</span></div><div class=head><div>'+t[5]+'</div><div>'+t[6]+'</div><div>'+t[7]+'</div></div>'+rows.slice(4*page,4*page+4).map(x=>{
+ const left=x.d-v,state=x.sailed?(left<=-65?41:13):left<=0?42:left<=10?(x.state===12?9:8+phase):x.state===12?12:x===next&&!lunch?8:x.state
+ return '<div class="row '+((x===next||x===last&&final)?'next':'')+'"><b>'+(x.sailed?fmt(x.d):x.time)+'</b><i>'+(state===42?'—':fmt(x.d+80))+'</i><span style="color:'+(state===41?'#ffce79':state===13&&!final?'#abc4d6':state===11?'#ffcc77':state===12?'#ff9b93':'inherit')+'">'+(state===42?['출항 확인 중','待确认','Pending'][lang]:state===41?e[1]:t[state])+'</span></div>'
+ }).join('')+(!rows.length?'<div class=alert>'+t[35]+'</div>':'')
+}
+setInterval(()=>{phase=1-phase;elapsed++;if(!phase)lang=(lang+1)%3;draw()},1500)
+const board15=document.querySelector('main'),status15=document.createElement('small')
+status15.style.cssText='font-size:14px;color:#88e4dc;padding:6px'
+let auto15=false,seq15=0
+function paint15(code,label){
+ board15.classList.toggle('wet15',[1,2,5,6].includes(code))
+ board15.classList.toggle('snow15',[2,3,6,7].includes(code))
+ status15.textContent=label
+}
+async function sync15(){
+ const seq=++seq15
+ try{
+ const {URL,KEY}=await import('./config.js?flow055')
+ const r=await fetch(URL+'/functions/v1/seongsan-weather',{headers:{apikey:KEY},signal:AbortSignal.timeout(12000)})
+ const {ts,pty}=await r.json()
+ if(seq!==seq15)return
+ if(!r.ok||!Number.isFinite(ts)||ts>Date.now()||Date.now()-ts>5400000||![0,1,2,3,5,6,7].includes(pty))throw Error()
+ paint15(pty,'성산 '+new Date(ts+32400000).toISOString().slice(11,16)+' 기준 · '+['강수 없음','비','비와 눈','눈','','빗방울','빗방울과 눈','눈 날림'][pty])
+ }catch{if(seq===seq15)paint15(0,'성산 자료 미확인 · 기본 화면')}
+}
+const bubbles=document.createElement('div')
+bubbles.id='snow15'
+bubbles.setAttribute('aria-hidden','true')
+for(let j=0;j<46;j++){
+ const dot=document.createElement('i')
+ dot.style.cssText='left:'+((j*37.31)%99)+'%;width:'+(.28+(j*13%19)/12)+'cqw;animation-duration:'+(6+j%8)+'s;animation-delay:-'+(j*1.71)+'s'
+ bubbles.append(dot)
+}
+board15.append(bubbles)
+function weather15(code,label){
+ auto15=code===-1;seq15++
+ paint15(code,label)
+ if(auto15)sync15()
+}
+const qr=$('qr65')
+qr.onload=()=>{$('scan9').hidden=false}
+qr.src='./meqr.png'
+document.addEventListener('dblclick',()=>document.documentElement.requestFullscreen?.())
+let loading=false
+async function refresh65(){
+ if(loading)return
+ loading=true
+ try{
+ const {URL,KEY}=await import('./config.js')
+ const res=await fetch(URL+'/rest/v1/rpc/tv_read065',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:'{}',cache:'no-store',signal:AbortSignal.timeout(8500)})
+ const x=await res.json()
+ if(!res.ok||!x?.actual||!x.slots||!Array.isArray(x.held)||!Number.isFinite(Date.parse(x.now)))throw Error()
+ offset=Date.parse(x.now)-Date.now();received=Date.now();live=x;draw()
+ }catch(e){if(!live){$('pending65').textContent='운항 정보 연결을 확인해 주세요 · 자동 재시도 중'}}
+ finally{loading=false}
+}
+refresh65();setInterval(refresh65,12000);window.addEventListener('online',refresh65)
+weather15(-1,'성산 확인 중');setInterval(sync15,300000)
+</script></html>

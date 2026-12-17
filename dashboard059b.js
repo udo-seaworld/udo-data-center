@@ -5,11 +5,11 @@ import {renderTourism} from './tourism059b.js';
 import {renderMemo} from './memo059b.js';
 import {renderBuilder} from "./page-builder.js?v=091";
 import {db,profile} from './auth.js';
-const $=s=>document.querySelector(s);const customer=['인지 경로','고객 리뷰 관리','갤러리 관리','희망 항차 선호도','고객불만','QR 유입 및 탑승 전환']
+const $=s=>document.querySelector(s);const customer=['인지 경로','전광판 QR 유입','고객 리뷰 관리','갤러리 관리','희망 항차 선호도','고객불만','QR 유입 및 탑승 전환']
 const pages={
  office:['예약실 전용 페이지','ai승인전/수동 항차 공유','전산 인원 확인','실시간 운항 현황','시야 기록','운항부 입력',...customer,'고객 콘텐츠','통계 및 보고서','개발요청'],
  crew:['운항부 전용 페이지','시야 기록','운항부 입력','개발요청'],
- sales:['영업부 전용 페이지','희망 항차 선호도','인지 경로','고객불만','고객 리뷰 관리','고객 콘텐츠','제주관광데이터','통계 및 보고서','개발요청'],
+ sales:['영업부 전용 페이지','희망 항차 선호도','인지 경로','전광판 QR 유입','고객불만','고객 리뷰 관리','고객 콘텐츠','제주관광데이터','통계 및 보고서','개발요청'],
  ticket:['매표실 전용 페이지','바코드 인증','전산 인원 확인','실시간 운항 현황']
 }
 const keyB=new URLSearchParams(location.search).get('dept'),dept=Object.hasOwn(pages,keyB)?keyB:''
@@ -33,7 +33,8 @@ markActive(name);$('#detail').replaceChildren();$('#heading').textContent=name.t
 $('#subtitle').textContent=isGuide?'가이드 안내 · 카카오톡 문구 작성 및 복사':'수중 관측 · 해상 예보 · 제주 관광데이터';
 if(dept)$('#subtitle').textContent=pages[dept][0]
 if(name==='전산 인원 확인'){const h=document.createElement('div');$('#detail').append(h);$('#subtitle').textContent='개인 전용 · 예약 기준';import('./counts063.js?v=631').then(m=>m.mount(h,db));return}
-if(name==='실시간 운항 현황'){const h=document.createElement('div');$('#detail').append(h);import('./board059b.js').then(m=>m.board(h,db));return}
+if(name==='실시간 운항 현황'){const h=document.createElement('div');$('#detail').append(h);import('./board065.js').then(m=>m.board(h,db));return}
+if(name==='전광판 QR 유입'){panel64($('#detail'));return}
 if(name==='인지 경로'){panel60($('#detail'));return}
 if(name==='개발요청'){renderMemo($('#detail')).catch(e=>$('#detail').textContent=e.message);return}
 if(name==='바코드 인증')name='할인권 확인·사용'
@@ -116,5 +117,20 @@ function panel60(h){
  if(k==='onsite'||k==='cafe')for(const r of list)row('div','　↳ '+(k==='cafe'?(r.detail||'이름 미입력'):({desk:'매표소',banner:'배너',other:'기타'})[r.detail])+'　'+r.n+'건')
  }
  }catch{out.textContent='집계를 불러오지 못했습니다. 직원 권한과 060 설치 상태를 확인해 주세요.'}finally{btn.disabled=false}}
+ btn.click()
+}
+
+function panel64(h){
+ $('#subtitle').textContent='고객 데이터 및 의견 수집 · 전광판 QR'
+ const day=new Date(Date.now()+32400000).toISOString().slice(0,10)
+ h.innerHTML='<div class="box"><h3>전광판 QR 유입</h3><input type=date value="'+day.slice(0,8)+'01"> ~ <input type=date value="'+day+'"> <button>조회</button><div id="stats64"></div><p>한국 시간 기준 같은 브라우저의 하루 방문은 1건입니다. 각 경로는 중복 선택할 수 있습니다. 희망 인원은 마지막 확인값이며 문의·상품 클릭은 예약이나 발권을 의미하지 않습니다.</p></div>'
+ const [from,to]=h.querySelectorAll('input'),out=h.querySelector('#stats64'),btn=h.querySelector('button')
+ btn.onclick=async()=>{
+ if(!from.value||!to.value||from.value>to.value){out.textContent='조회 기간을 확인해 주세요.';return}
+ btn.disabled=true;out.textContent='조회 중…'
+ try{const {data,error}=await db.rpc('udo_stats064',{lo:from.value,hi:to.value})
+ if(error||!Array.isArray(data))throw Error()
+ out.innerHTML=['안내 페이지 방문','잠수함 선택','우도행 선택','인원 확인','탑승 희망 인원','성인','청소년','소인','전화 버튼 클릭','트립닷컴 클릭'].map((s,j)=>'<div style="display:flex;justify-content:space-between;padding:12px;border-bottom:1px solid #7893a644">'+s+'<strong>'+Number(data[j]).toLocaleString()+(j>=4&&j<=7?'명':'건')+'</strong></div>').join('')
+ }catch{out.textContent='조회 실패 · 064 SQL 적용 여부와 직원 권한을 확인해 주세요.'}finally{btn.disabled=false}}
  btn.click()
 }
