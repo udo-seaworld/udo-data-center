@@ -7,13 +7,13 @@ import {renderBuilder} from "./page-builder.js?v=091";
 import {db,profile} from './auth.js';
 const $=s=>document.querySelector(s);const customer=['인지 경로','고객 리뷰 관리','갤러리 관리','희망 항차 선호도','고객불만','QR 유입 및 탑승 전환']
 const pages={
- office:['예약실 전용 페이지','ai승인전/수동 항차 공유','실시간 운항 현황','시야 기록','운항부 입력',...customer,'고객 콘텐츠','통계 및 보고서','개발요청'],
+ office:['예약실 전용 페이지','ai승인전/수동 항차 공유','전산 인원 확인','실시간 운항 현황','시야 기록','운항부 입력',...customer,'고객 콘텐츠','통계 및 보고서','개발요청'],
  crew:['운항부 전용 페이지','시야 기록','운항부 입력','개발요청'],
  sales:['영업부 전용 페이지','희망 항차 선호도','인지 경로','고객불만','고객 리뷰 관리','고객 콘텐츠','제주관광데이터','통계 및 보고서','개발요청'],
- ticket:['매표실 전용 페이지','바코드 인증','실시간 운항 현황']
+ ticket:['매표실 전용 페이지','바코드 인증','전산 인원 확인','실시간 운항 현황']
 }
 const keyB=new URLSearchParams(location.search).get('dept'),dept=Object.hasOwn(pages,keyB)?keyB:''
-const menus=dept?[...pages[dept].slice(1),'통합 대시보드로']:['통합 대시보드','전용 페이지','　예약실 전용 페이지','　운항부 전용 페이지','　영업부 전용 페이지','　발권 고객 안내 열기','　매표실 전용 페이지','　개발요청','발권 고객 안내','운영 기록','　일일 운영 기록','　이용객 및 예약 경로 기록','　기상 및 해상 환경','　실시간 운항 현황','　시야 기록','　운항부 입력','디지털 유입','　디지털 유입 분석','고객 데이터 및 의견 수집',...customer.map(x=>'　'+x),'고객 콘텐츠','제주관광데이터','통계 및 보고서']
+const menus=dept?[...pages[dept].slice(1),'통합 대시보드로']:['통합 대시보드','전용 페이지','　예약실 전용 페이지','　운항부 전용 페이지','　영업부 전용 페이지','　발권 고객 안내 열기','　매표실 전용 페이지','　개발요청','발권 고객 안내','운영 기록','　일일 운영 기록','　이용객 및 예약 경로 기록','　기상 및 해상 환경','　전산 인원 확인','　실시간 운항 현황','　시야 기록','　운항부 입력','디지털 유입','　디지털 유입 분석','고객 데이터 및 의견 수집',...customer.map(x=>'　'+x),'고객 콘텐츠','제주관광데이터','통계 및 보고서']
 let ownerB=false
 let viewer037=false;const navButtons=new Map(), navGroups=[];
 function openGroup(group){for(const g of navGroups){const open=g===group;g.body.hidden=!open;g.button.setAttribute('aria-expanded',String(open));}}
@@ -32,6 +32,7 @@ closeWeather?.(); closeWeather=null;
 markActive(name);$('#detail').replaceChildren();$('#heading').textContent=name.trim();$('#tiles').replaceChildren();const isGuide=name.trim()==='ai승인전/수동 항차 공유';
 $('#subtitle').textContent=isGuide?'가이드 안내 · 카카오톡 문구 작성 및 복사':'수중 관측 · 해상 예보 · 제주 관광데이터';
 if(dept)$('#subtitle').textContent=pages[dept][0]
+if(name==='전산 인원 확인'){const h=document.createElement('div');$('#detail').append(h);$('#subtitle').textContent='예약 전산 · 조회 전용';import('./counts062.js').then(m=>m.mount(h));return}
 if(name==='실시간 운항 현황'){const h=document.createElement('div');$('#detail').append(h);import('./board059b.js').then(m=>m.board(h,db));return}
 if(name==='인지 경로'){panel60($('#detail'));return}
 if(name==='개발요청'){renderMemo($('#detail')).catch(e=>$('#detail').textContent=e.message);return}
