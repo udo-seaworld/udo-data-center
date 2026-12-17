@@ -5,11 +5,11 @@ import {renderTourism} from './tourism059b.js';
 import {renderMemo} from './memo059b.js';
 import {renderBuilder} from "./page-builder.js?v=091";
 import {db,profile} from './auth.js';
-const $=s=>document.querySelector(s);const customer=['고객 리뷰 관리','갤러리 관리','희망 항차 선호도','고객불만','QR 유입 및 탑승 전환']
+const $=s=>document.querySelector(s);const customer=['인지 경로','고객 리뷰 관리','갤러리 관리','희망 항차 선호도','고객불만','QR 유입 및 탑승 전환']
 const pages={
  office:['예약실 전용 페이지','ai승인전/수동 항차 공유','실시간 운항 현황','시야 기록','운항부 입력',...customer,'고객 콘텐츠','통계 및 보고서','개발요청'],
  crew:['운항부 전용 페이지','시야 기록','운항부 입력','개발요청'],
- sales:['영업부 전용 페이지','희망 항차 선호도','고객불만','고객 리뷰 관리','고객 콘텐츠','제주관광데이터','통계 및 보고서','개발요청'],
+ sales:['영업부 전용 페이지','희망 항차 선호도','인지 경로','고객불만','고객 리뷰 관리','고객 콘텐츠','제주관광데이터','통계 및 보고서','개발요청'],
  ticket:['매표실 전용 페이지','바코드 인증','실시간 운항 현황']
 }
 const keyB=new URLSearchParams(location.search).get('dept'),dept=Object.hasOwn(pages,keyB)?keyB:''
@@ -33,6 +33,7 @@ markActive(name);$('#detail').replaceChildren();$('#heading').textContent=name.t
 $('#subtitle').textContent=isGuide?'가이드 안내 · 카카오톡 문구 작성 및 복사':'수중 관측 · 해상 예보 · 제주 관광데이터';
 if(dept)$('#subtitle').textContent=pages[dept][0]
 if(name==='실시간 운항 현황'){const h=document.createElement('div');$('#detail').append(h);import('./board059b.js').then(m=>m.board(h,db));return}
+if(name==='인지 경로'){panel60($('#detail'));return}
 if(name==='개발요청'){renderMemo($('#detail')).catch(e=>$('#detail').textContent=e.message);return}
 if(name==='바코드 인증')name='할인권 확인·사용'
 if(['시야 기록','운항부 입력'].includes(name.trim())){
@@ -85,3 +86,27 @@ if(['고객 리뷰 관리' ,'콘텐츠 제작 현황'].includes(name.trim())){fe
 if(workspaceMenus[name.trim()]){renderWorkspace($('#detail'),workspaceMenus[name.trim()]).catch(e=>$('#detail').textContent=e.message);return;}if(name.trim()==='제주관광데이터'){renderTourism($('#detail'),ownerB&&!dept).catch(e=>$('#detail').textContent=e.message);return;}if(name.trim()==='업무 메모 및 피드백'){renderMemo($('#detail'));return;}if(name.trim()==='웹페이지 제작기'){renderBuilder($('#detail'));return;}$('#detail').textContent='왼쪽 메뉴에서 업무를 선택하세요.';}
 try{const p=await profile();if(!p){location.replace('index.html');}else{ownerB=p.role==='owner';viewer037=p.role==='viewer';if(dept)document.querySelector('header strong').textContent=pages[dept][0];$('#who').textContent=(p.display_name||'직원')+' / '+p.role;$('#loading').hidden=true;$('#app').hidden=false;buildNav();show(menus[0]);}}catch(e){$('#loading').textContent='권한 확인 실패: '+e.message;}
 $('#menu').onclick=()=>$('#nav').classList.toggle('closed');$('#theme').onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('udo-theme',document.body.classList.contains('light')?'light':'dark');};if(localStorage.getItem('udo-theme')==='light')document.body.classList.add('light');$('#logout').onclick=async()=>{const {error}=await db.auth.signOut();if(error){alert(error.message);return;}location.replace('index.html');};db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')location.replace('index.html');});
+
+function panel60(h){
+ const now=new Date(Date.now()+32400000).toISOString().slice(0,10)
+ h.innerHTML='<section class=box><h3>우도잠수함을 알게 된 경로</h3><input type=date aria-label="시작일"> ~ <input type=date aria-label="종료일"><button>조회</button><p>발권 후 대기 중 선택 응답 · 브라우저별 하루 1회 기준 · 예약 및 탑승 인원과 별도</p><div></div></section>'
+ const [f,t]=h.querySelectorAll('input'),out=h.querySelector('div'),btn=h.querySelector('button')
+ f.value=now.slice(0,8)+'01';t.value=now
+ btn.onclick=async()=>{
+ btn.disabled=true;out.textContent='조회 중…'
+ try{
+ if(!f.value||!t.value||t.value<f.value||t.valueAsNumber-f.valueAsNumber>365*86400000){out.textContent='시작일부터 최대 366일까지 선택해 주세요.';return}
+ const {data,error}=await db.rpc('udo_source_stats060',{first_day:f.value,last_day:t.value})
+ if(error||!Array.isArray(data))throw Error()
+ out.replaceChildren()
+ const sum=data.reduce((a,r)=>a+Number(r.n),0)
+ function row(tag,s){let x=document.createElement(tag);x.textContent=s;out.append(x)}
+ row('h3','총 '+sum+'건')
+ for(const [k,label] of Object.entries({naver:'네이버',site:'다른 사이트',cafe:'네이버 카페',car:'렌터카 회사',stay:'숙박업체',google:'구글',onsite:'현장'})){
+ const list=data.filter(r=>r.channel===k),n=list.reduce((a,r)=>a+Number(r.n),0)
+ row('p',label+'　'+n+'건 · '+(sum?100*n/sum:0).toFixed(1)+'%')
+ if(k==='onsite'||k==='cafe')for(const r of list)row('div','　↳ '+(k==='cafe'?(r.detail||'이름 미입력'):({desk:'매표소',banner:'배너',other:'기타'})[r.detail])+'　'+r.n+'건')
+ }
+ }catch{out.textContent='집계를 불러오지 못했습니다. 직원 권한과 060 설치 상태를 확인해 주세요.'}finally{btn.disabled=false}}
+ btn.click()
+}
