@@ -64,7 +64,27 @@ main[data-special="2"] .alert p:not(:first-of-type){display:inline-block;margin:
 main[data-special="3"] section{background:radial-gradient(ellipse at 50% 100%,#174267,transparent 72%),linear-gradient(#091d32,#101b39)}
 main[data-special="3"] #art{width:49cqw}
 .lamp18{animation:goodnight18 4s forwards}@keyframes goodnight18{0%,38%{opacity:.38}100%{opacity:0}}
-main{width:min(100vw,177.77777vh)!important}body{overflow:hidden}#pending65{position:fixed;inset:0;display:grid;place-items:center;background:#092035;color:white;font-size:3vw;z-index:8}main.wake8:has(#scan9[hidden]) #art{margin:auto}#scan9[hidden]{display:none!important}</style>
+main{width:min(100vw,177.77777vh)!important}body{overflow:hidden}#pending65{position:fixed;inset:0;display:grid;place-items:center;background:#092035;color:white;font-size:3vw;z-index:8}main.wake8:has(#scan9[hidden]) #art{margin:auto}#scan9[hidden]{display:none!important}
+/* 066: a single screen for every published departure. */
+#right.rows066{display:flex;flex-direction:column;min-height:0;height:100%}
+#right.rows066>.line,#right.rows066>.head{flex:none}
+#right.rows066>.line{min-width:0;gap:.75cqw}
+#right.rows066>.line h1{white-space:nowrap}
+#right.rows066>.line span{text-align:right}
+#rows066{min-height:0;flex:1;display:grid;grid-template-rows:repeat(var(--count066),minmax(0,1fr));max-height:calc(var(--count066)*6.55cqw)}
+#right.rows066 .row{height:100%;min-height:0;font-size:var(--time066);line-height:1.13}
+#right.rows066 .row span{font-size:var(--status066);padding:0 .25cqw;overflow-wrap:anywhere}
+html[lang=en] #right.rows066 .row span{font-size:calc(var(--status066)*.87)}
+#right.rows066 .row b,#right.rows066 .row i{white-space:nowrap}
+#art>svg{overflow:hidden}
+article .label,article .large,article .eta{position:relative;z-index:1}
+#meal .xmas066-only{display:none}
+main.xmas066 #meal .xmas066-only{display:inline}
+main.xmas066 #meal .coat15{display:none}
+main.xmas066 #diver7 .xmas066-suit{fill:#d9404c}
+main.xmas066 #diver7 .xmas066-arm{stroke:#d9404c}
+main.xmas066 #diver7 .xmas066-trim{stroke:#fff1e3}
+</style>
 <div id=scene><main><header><svg viewBox="0 0 110 62" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><path d="M24 24Q33 15 44 15H81a21 21 0 0 1 0 42H42Q30 57 24 48L6 57V16ZM51 15V5H66"/><path stroke-width="9" stroke-linecap="round" d="M43 36h.1M63 36h.1M83 36h.1"/></svg><div><span id="brand">씨월드 우도잠수함</span><small>JEJU SEAWORLD　/　YONGGUNG 51</small></div><time>2026년 12월 17일 목요일<b>12:35</b></time></header>
 <section><article><div class=label id=label></div><div class=large id=big></div><div class=eta id=eta></div><div id=art></div></article><div id=right></div></section><footer><b>이용 안내</b><span id=notice></span></footer><div id=meal><div class=feast><div><strong id=mealtime></strong><span>11:30 – 13:00</span></div>
 <svg id="diver7" viewBox="0 0 570 380" aria-label="다이버와 물고기들의 점심시간">
@@ -79,24 +99,24 @@ main{width:min(100vw,177.77777vh)!important}body{overflow:hidden}#pending65{posi
 <path fill="#061b35" opacity=".25" d="M-43 3Q-74 0 -58 15Q-49 21 -43 3"/>
 <g transform="translate(-103 -39) scale(1.29 1.56)"><g class="coat15"><path d="M18 16Q22 -5 49 -4Q69 -6 74 11L83 14Q82 17 76 17L58 15Q47 22 55 38L58 44L11 43Z" fill="#ffc32b" stroke="#e89414" stroke-width="1.4" stroke-linejoin="round"/><path d="M15 37H52M29 5Q40 -2 55 1" fill="none" stroke="#fff5b5" stroke-width="3"/><path d="M34 22Q15 29 26 34Q35 37 41 27" fill="#ffa11d"/><circle cx="48" cy="29" r="2" fill="#fff"/></g></g><circle cx="-19" cy="-7" r="11" fill="white"/><circle cx="-16" cy="-6" r="7.5" fill="#071d36"/><circle cx="-14" cy="-9" r="2.7" fill="#fff"/>
 <ellipse cx="-24" cy="9" rx="6" ry="3.5" fill="#ff8874"/>
-<ellipse cx="-3" cy="3" rx="4" ry="3" fill="#662e3c"><animate attributeName="ry" values="1;1;5;1" dur="1s" repeatCount="indefinite"/></ellipse>
+<ellipse cx="-3" cy="3" rx="4" ry="3" fill="#662e3c"><animate attributeName="ry" values="1;1;5;1" dur="1s" repeatCount="indefinite"/></ellipse><g class="xmas066-only" transform="translate(-39 -26) scale(0.64)" stroke="none"><path d="M-29 0Q-23 -28 -2 -39Q22 -43 42 -18L22 -14L13 -3Z" fill="#e74649"/><path d="M-30 0Q-4 -7 19 0" stroke="#fff5e9" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="42" cy="-18" r="7" fill="#fff5e9"/></g>
 </g></defs>
 <g fill="#75edfa22" stroke="#abf4ff" stroke-width="1.6" id="bubbles7"></g>
 <g stroke="#092036" stroke-linejoin="round" stroke-linecap="round" stroke-width="5">
 <g><animateTransform attributeName="transform" type="rotate" values="-7 393 259;13 393 259;-7 393 259" dur="3s" repeatCount="indefinite"/>
-<path d="M388 216L455 286L510 268" fill="none" stroke-width="29"/>
+<path class="xmas066-arm" d="M388 216L455 286L510 268" fill="none" stroke-width="29"/>
 <path d="M494 258L537 228L560 260L507 283Z" fill="#50dccd"/></g>
 <g><animateTransform attributeName="transform" type="rotate" values="8 382 250;-8 382 250;8 382 250" dur="3s" repeatCount="indefinite"/>
-<path d="M374 244L404 299L455 318" fill="none" stroke-width="34"/>
+<path class="xmas066-arm" d="M374 244L404 299L455 318" fill="none" stroke-width="34"/>
 <path d="M444 326L452 303L535 300L524 339Z" fill="#ffca57"/><path d="M466 316L513 312" stroke="#ef9137"/></g>
 <g><animateTransform attributeName="transform" type="rotate" values="-2 248 187;3 248 187;-2 248 187" dur="4s" repeatCount="indefinite"/>
 <g transform="rotate(-22 431 191)"><rect x="415" y="110" width="45" height="136" rx="21" fill="#ffd169"/><path d="M426 135V219" stroke="#fff0b1"/><path d="M414 154H461M414 212H461" stroke-width="12"/></g>
-<path d="M323 163Q372 139 409 176L438 232L366 270L323 221Z" fill="url(#wetsuit)"/>
+<path class="xmas066-suit" d="M323 163Q372 139 409 176L438 232L366 270L323 221Z" fill="url(#wetsuit)"/>
 <path d="M376 161L384 247M339 171L358 246" stroke="#071a34" stroke-width="11"/>
 <path d="M357 245L427 214" stroke-width="14"/><rect x="374" y="224" width="20" height="15" rx="4" fill="#ffd566" transform="rotate(-22 384 232)"/>
 <path d="M345 191Q322 213 292 201L258 188" fill="none" stroke-width="27"/>
-<path d="M340 187Q321 207 293 198L261 185" fill="none" stroke="#23557b" stroke-width="15"/>
-<path d="M275 182L262 200" stroke="#61dbce" stroke-width="9"/>
+<path class="xmas066-arm" d="M340 187Q321 207 293 198L261 185" fill="none" stroke="#23557b" stroke-width="15"/>
+<path class="xmas066-trim" d="M275 182L262 200" stroke="#61dbce" stroke-width="9"/>
 <path fill="#ffd2ac" d="M257 203Q239 204 224 193Q218 185 230 184L245 187Q232 173 244 173L267 186Z" stroke-width="3"/>
 <circle cx="351" cy="107" r="73" fill="#102945"/>
 <path d="M308 56Q361 20 401 79" fill="none" stroke="#29577c" stroke-width="10"/>
@@ -108,14 +128,16 @@ main{width:min(100vw,177.77777vh)!important}body{overflow:hidden}#pending65{posi
 <path d="M317 98L308 110M327 98L320 106" stroke="white" stroke-width="4"/>
 <path d="M316 155C340 208 432 167 425 105" fill="none" stroke-width="9"/>
 <circle cx="316" cy="154" r="17" fill="#477194"/><circle cx="316" cy="154" r="7" fill="#a0f0ed" stroke-width="2"/>
-<path d="M400 183Q425 229 344 229" stroke-width="28" fill="none"/><path d="M400 180Q419 218 345 226" stroke-width="16" stroke="#28567c" fill="none"/>
+<path d="M400 183Q425 229 344 229" stroke-width="28" fill="none"/><path class="xmas066-arm" d="M400 180Q419 218 345 226" stroke-width="16" stroke="#28567c" fill="none"/>
 <path d="M301 214H350L345 256H308Z" fill="#6ee6d7"/><path d="M298 214H353" stroke="#f0fff9" stroke-width="9"/>
 <path fill="#ffd2ac" stroke-width="3" d="M357 219Q330 201 329 219Q310 243 356 238Z"/>
+<g class="xmas066-only" transform="translate(350 63) scale(1.44)" stroke="none"><path d="M-29 0Q-23 -28 -2 -39Q22 -43 42 -18L22 -14L13 -3Z" fill="#e74649"/><path d="M-30 0Q-4 -7 19 0" stroke="#fff5e9" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="42" cy="-18" r="7" fill="#fff5e9"/></g>
 </g></g>
 <g id="pellets7"></g>
 <g color="#ff9252"><animateTransform attributeName="transform" type="translate" values="118 180;118 180;190 199;111 173" keyTimes="0;.14;.47;1" dur="4s" repeatCount="indefinite"/><use href="#friend7"/></g>
 <g color="#65ceff"><animateTransform attributeName="transform" type="translate" values="105 282;169 236;91 280;105 282" keyTimes="0;.64;.94;1" dur="4s" repeatCount="indefinite"/><use href="#friend7" transform="scale(.76)"/></g>
 <g color="#ffdb60"><animateTransform attributeName="transform" type="translate" values="127 85;182 97;207 165;127 85" keyTimes="0;.22;.38;1" dur="4s" repeatCount="indefinite"/><use href="#friend7" transform="rotate(18) scale(.82)"/></g>
+<g id="deerLunchDiver066" class="xmas066-only" transform="translate(225 331) scale(.47)" aria-hidden="true"></g>
 </svg>
 <svg id=bowl7 viewBox="0 0 570 380" aria-hidden="true">
 <defs><linearGradient id=peach x2="0" y2="1"><stop stop-color="#ffd561"/><stop offset="1" stop-color="#ff7a46"/></linearGradient><clipPath id=bodyclip><ellipse cx="220" cy="159" rx="120" ry="89"/></clipPath></defs>
@@ -124,12 +146,12 @@ main{width:min(100vw,177.77777vh)!important}body{overflow:hidden}#pending65{posi
 <ellipse cx="220" cy="159" rx="120" ry="89" fill="url(#peach)"/><g clip-path="url(#bodyclip)" fill="none" stroke="#fff4d9" stroke-width="25"><path d="M144 73 Q108 158 150 236M220 43Q175 121 222 266"/></g>
 <g class="coat15" stroke-linejoin="round"><path d="M101 139Q120 29 235 39Q312 38 327 85L360 94Q355 107 312 98Q255 77 235 128Q216 183 272 239L256 252L75 245Z" fill="#ffca28" stroke="#ec901c" stroke-width="5"/><path d="M88 219L246 224M165 71Q201 47 252 55" fill="none" stroke="#fff5b1" stroke-width="11" stroke-linecap="round"/><path d="M114 145Q189 103 245 109" stroke="#e9a115" fill="none" stroke-width="5"/><circle cx="218" cy="145" r="6" fill="white"/><circle cx="231" cy="205" r="6" fill="white"/><path d="M133 146L183 145L172 162L144 162Z" fill="#ef9318"/></g><path id=fin d="M220 168Q118 153 175 203Q214 216 220 168" fill="#ee7138"/>
 <circle cx="276" cy="130" r="28" fill="white"/><circle cx="284" cy="130" r="20" fill="#06263e"/><circle cx="291" cy="122" r="6" fill="white"/><ellipse cx="266" cy="171" rx="18" ry="8" fill="#fe6760"/>
-<ellipse id=lip cx="328" cy="159" rx="12" ry="16" fill="#642c38"/></g>
+<ellipse id=lip cx="328" cy="159" rx="12" ry="16" fill="#642c38"/><g class="xmas066-only" transform="translate(235 79) scale(1.48)" stroke="none"><path d="M-29 0Q-23 -28 -2 -39Q22 -43 42 -18L22 -14L13 -3Z" fill="#e74649"/><path d="M-30 0Q-4 -7 19 0" stroke="#fff5e9" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="42" cy="-18" r="7" fill="#fff5e9"/></g></g>
 <ellipse cx="450" cy="318" rx="105" ry="10" fill="#001a3488"/>
 <g fill="#fffdf1"><circle cx="391" cy="230" r="27"/><circle cx="425" cy="217" r="34"/><circle cx="460" cy="213" r="33"/><circle cx="504" cy="230" r="34"/></g>
 <g fill="#299a76"><rect x="417" y="192" width="11" height="14" rx="3" transform="rotate(30 417 192)"/><circle cx="473" cy="208" r="7"/><circle cx="401" cy="217" r="5"/></g>
 <path fill="#52decf" d="M355 235H545Q535 294 479 304V315H421V304Q365 292 355 235"/><path stroke="#ccffed" stroke-width="10" stroke-linecap="round" d="M355 234H545"/><path stroke="#0b8f99" stroke-width="7" d="M367 262H533"/>
-<g id=snack fill="ivory"><circle r="11"/><circle cx="8" cy="4" r="8"/><circle cx="-8" cy="3" r="7"/></g></svg></div>
+<g id=snack fill="ivory"><circle r="11"/><circle cx="8" cy="4" r="8"/><circle cx="-8" cy="3" r="7"/></g><g id="deerLunchFish066" class="xmas066-only" transform="translate(176 331) scale(.47)" aria-hidden="true"></g></svg></div>
 <div id=strip><div id=seaPart><small id=seaLabel></small><b id=atsea></b></div><div><small id=pmLabel></small><b id=pmtimes></b></div></div></div><a hidden id="scan9" href="visit.html" target="_blank"><img alt="meQR" id="qr65">이용 안내 · 예약<small>SCAN TO PLAN YOUR VISIT</small></a></main></div><div id="pending65">운항 정보를 확인하고 있습니다</div><script>
 const $=s=>document.getElementById(s),times='09:45 10:30 11:15 12:00 12:45 13:30 14:15 15:00 15:45 16:30'.split(' '),names=['돌돔','자리돔','쥐치','벵에돔','용치놀래기','모르겠어요']
 function fish(i){
@@ -152,11 +174,94 @@ function friends8(){
  for(let i=0;i<13;i++)s+='<g transform="translate('+(110+i*49)+' '+(48+73*i%320)+')"><path fill="#fff8cc" d="M0 -12L3 -3L11 0L3 3L0 12L-3 3L-11 0L-3 -3Z"><animate attributeName="opacity" values="0;0;1;0;0" dur="3s" begin="-'+(i*.67)+'s" repeatCount="indefinite"/></path></g>'
  return s+'</g>'
 }
-function ocean(prefix){
+// 066: keep the existing hull and scenery; animate only the visual layer.
+function christmas066(day){return day>='2026-12-18'&&day<='2026-12-25'}
+function hat066(x,y,z=1){return '<g transform="translate('+x+' '+y+') scale('+z+')"><path d="M-29 0Q-23 -38 -2 -49Q22 -52 42 -22L22 -17L13 -3Z" fill="#e74649" stroke="#982b36" stroke-width="2"/><path d="M-30 0Q-4 -7 19 0" stroke="#fff5e9" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="42" cy="-22" r="8" fill="#fff5e9"/></g>'}
+function rudolph066(){return `<g id="rudolph066" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+  <linearGradient id="deerCoat066" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d4a174"/><stop offset="1" stop-color="#b97e50"/></linearGradient>
+  <linearGradient id="deerFace066" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#e1b084"/><stop offset="1" stop-color="#c48b62"/></linearGradient>
+  <radialGradient id="deerGlow066"><stop stop-color="#ff626b" stop-opacity=".38"/><stop offset=".48" stop-color="#ff5362" stop-opacity=".16"/><stop offset="1" stop-color="#ff5362" stop-opacity="0"/></radialGradient>
+  <radialGradient id="deerNose066" cx=".32" cy=".28" r=".85"><stop stop-color="#ff8586"/><stop offset=".48" stop-color="#ff4b57"/><stop offset="1" stop-color="#d92e41"/></radialGradient>
+ </defs>
+ <!-- The far legs sit behind the outline-free coat silhouette. -->
+ <g transform="translate(-38 17)"><g><animateTransform attributeName="transform" type="rotate" values="-21;23;-21" dur="1.25s" repeatCount="indefinite"/><path d="M0 0L-11 27L-25 42" stroke="#a97855" stroke-width="11" fill="none"/><path d="M-25 42l9 6" stroke="#71523e" stroke-width="11"/></g></g>
+ <g transform="translate(32 18)"><g><animateTransform attributeName="transform" type="rotate" values="23;-21;23" dur="1.25s" repeatCount="indefinite"/><path d="M0 0L14 23L32 27" stroke="#a97855" stroke-width="11" fill="none"/><path d="M32 27l5 7" stroke="#71523e" stroke-width="11"/></g></g>
+ <path d="M-57 -12Q-82 -22 -77 -42Q-62 -39 -49 -22Z" fill="#c38e62"/>
+ <path d="M-68 0Q-66 -34 -26 -36Q11 -38 35 -24Q53 -17 66 -15L68 12Q49 37 9 35Q-22 43 -52 27Q-69 16 -68 0Z" fill="url(#deerCoat066)"/>
+ <path d="M-55 14Q-22 28 25 22Q47 20 52 11Q43 31 9 34Q-31 41 -55 14Z" fill="#e5bb92"/>
+ <g transform="translate(-49 18)"><g><animateTransform attributeName="transform" type="rotate" values="19;-24;19" dur="1.25s" repeatCount="indefinite"/><path d="M0 0L-11 24L-24 34" stroke="#cb9467" stroke-width="12" fill="none"/><path d="M-24 34l8 8" stroke="#674c3d" stroke-width="11"/></g></g>
+ <g transform="translate(47 15)"><g><animateTransform attributeName="transform" type="rotate" values="-24;19;-24" dur="1.25s" repeatCount="indefinite"/><path d="M0 0L16 22L36 24" stroke="#cd986a" stroke-width="12" fill="none"/><path d="M36 24l6 8" stroke="#674c3d" stroke-width="11"/></g></g>
+ <path d="M32 -14Q43 -46 47 -67Q55 -82 69 -67Q80 -56 75 -26L66 12Q47 27 32 10Z" fill="url(#deerCoat066)"/>
+ <!-- Antlers and ears, drawn without a dark contour. -->
+ <path d="M54 -83Q42 -103 39 -113L44 -131M39 -113L23 -121M83 -85Q90 -101 93 -114L109 -128M93 -114L83 -135" stroke="#b58b65" stroke-width="7.5" fill="none"/>
+ <path d="M48 -72Q27 -73 18 -93Q36 -102 54 -83Z" fill="#c9936d"/>
+ <path d="M82 -75Q101 -98 115 -93Q107 -76 91 -70Z" fill="#c9936d"/>
+ <path d="M25 -91Q38 -91 46 -79Q33 -80 25 -91ZM91 -79Q102 -90 109 -91Q103 -81 91 -79Z" fill="#f0b9ae"/>
+ <path d="M38 -58Q38 -84 70 -91Q100 -92 109 -70Q116 -52 103 -36Q91 -24 66 -30Q38 -34 38 -58Z" fill="url(#deerFace066)"/>
+ <path d="M79 -57Q99 -69 115 -59Q130 -49 117 -37Q105 -25 86 -34Q71 -42 79 -57Z" fill="#f4d4b1"/>
+ <ellipse cx="88" cy="-65" rx="4.7" ry="5.5" fill="#2c3540"/><circle cx="89.4" cy="-67" r="1.65" fill="#fffdf6"/>
+ <path d="M99 -34Q104 -32 109 -35" stroke="#b47c5d" stroke-width="1.8" fill="none"/>
+ <path d="M47 -25Q58 -17 72 -19" stroke="#cb4b4c" stroke-width="10" fill="none"/><circle cx="61" cy="-14" r="7.2" fill="#f8cf72"/><path d="M57 -13H65" stroke="#b7873c" stroke-width="1.5"/>
+ <circle cx="118" cy="-51" r="29" fill="url(#deerGlow066)"><animate attributeName="opacity" values=".7;1;.7" dur="2.4s" repeatCount="indefinite"/></circle>
+ <circle cx="118" cy="-51" r="12.5" fill="url(#deerNose066)"/><ellipse cx="114.5" cy="-55" rx="2.9" ry="2.2" fill="#ffc0ba" opacity=".9"/>
+ </g>`}
+function lunchDeer066(suffix){
+ // Resting body; the head, jaw and carrot share a 5.4-second bite cycle.
+ let deer=rudolph066().replaceAll('066','066'+suffix).replace(/<animateTransform[^>]*\/>/g,'')
+ const headStart=deer.indexOf('<!-- Antlers and ears'), collarStart=deer.indexOf('<path d="M47 -25Q58'), noseStart=deer.indexOf('<circle cx="118" cy="-51" r="29"'), close=deer.lastIndexOf('</g>')
+ const collar=deer.slice(collarStart,noseStart)
+ const face=deer.slice(headStart,collarStart).replace('<path d="M99 -34Q104 -32 109 -35" stroke="#b47c5d" stroke-width="1.8" fill="none"/>',`<ellipse cx="107" cy="-35" rx="6" ry=".8" fill="#814d42"><animate attributeName="ry" values=".8;.8;4.5;1;4.1;1;4.5;.8;.8" keyTimes="0;.14;.25;.29;.43;.46;.60;.64;1" dur="5.4s" repeatCount="indefinite"/></ellipse><path d="M101 -32Q106 -29 112 -32" stroke="#edb790" stroke-width="2" fill="none"/>`)
+ deer=deer.slice(0,headStart)+collar+'<g id="chew066'+suffix+'"><animateTransform attributeName="transform" type="rotate" values="0 60 -30;0 60 -30;16 60 -30;7 60 -30;16 60 -30;7 60 -30;16 60 -30;0 60 -30;0 60 -30" keyTimes="0;.14;.25;.33;.43;.51;.60;.76;1" dur="5.4s" repeatCount="indefinite"/>'+face+deer.slice(noseStart,close)+'</g>'+deer.slice(close)
+ const carrot='<g id="carrot066'+suffix+'"><animateTransform attributeName="transform" type="translate" values="158 -23;158 -23;106 -21;113 -22;106 -21;113 -22;106 -21;158 -23;158 -23" keyTimes="0;.14;.25;.33;.43;.51;.60;.76;1" dur="5.4s" repeatCount="indefinite"/><g><animateTransform attributeName="transform" type="scale" values="1 1;1 1;.68 .94;.37 .82;0 0;0 0;1 1" keyTimes="0;.25;.29;.47;.64;.85;1" calcMode="discrete" dur="5.4s" repeatCount="indefinite"/><path d="M0 0Q14 -8 31 -10Q39 -7 39 0Q39 7 31 10Q14 8 0 0Z" fill="#f4a147"/><path d="M35 -3l13 -11M38 0l16 -2M35 4l13 12" fill="none" stroke="#62bf82" stroke-width="5" stroke-linecap="round"/><path d="M16 -5l2 6M26 1l1 6" fill="none" stroke="#d98036" stroke-width="1.8"/></g></g>'
+ let crumbs=''
+ for(let i=0;i<3;i++)crumbs+='<circle cx="110" cy="-21" r="'+(2+i%2)+'" fill="#ffc16d"><animate attributeName="cx" values="110;'+(118+i*4)+';110;'+(118+i*4)+';110;'+(118+i*4)+';110" keyTimes="0;.29;.40;.47;.57;.64;1" dur="5.4s" repeatCount="indefinite"/><animate attributeName="cy" values="-21;-13;-21;-13;-21;-13;-21" keyTimes="0;.29;.40;.47;.57;.64;1" dur="5.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;.9;0;.9;0;.9;0;0" keyTimes="0;.25;.28;.35;.46;.53;.63;.69;1" dur="5.4s" repeatCount="indefinite"/></circle>'
+ return deer+carrot+crumbs
+}
+$('deerLunchDiver066').innerHTML=lunchDeer066('LunchDiver');
+$('deerLunchFish066').innerHTML=lunchDeer066('LunchFish');
+function voyage066(holiday){
+ const hull=ship8().replace('class="swim"','transform="translate(80 156) scale(.98)"')
+ // The original headlight points to the bow (right). Mirror the entire convoy only while fully outside.
+ // 066.1: no Santa on the cabin or floating garlands; preserve the original hull.
+ const decorated=holiday?hull.replace('<path d="M533 133L735 90V191L533 141" fill="#fffac0" opacity=".13"/>','')+
+ '<path d="M536 280Q566 299 598 237" stroke="#f2d5a3" stroke-width="3" opacity=".9" fill="none"/><g transform="translate(645 229) scale(.81)">'+rudolph066()+'</g>':hull
+ const center=holiday?375:315, duration=56
+ return '<g id="voyage066" transform="translate(400 0)"><animateTransform attributeName="transform" type="translate" values="-460 0;1260 0;1260 0;-460 0;-460 0" keyTimes="0;.44;.5;.94;1" dur="'+duration+'s" begin="-12s" repeatCount="indefinite"/><g id="heading066"><animateTransform attributeName="transform" type="scale" values="1 1;-1 1;1 1" keyTimes="0;.5;1" calcMode="discrete" dur="'+duration+'s" begin="-12s" repeatCount="indefinite"/><g><animateTransform attributeName="transform" type="translate" values="0 0;0 -9;0 0;0 6;0 0" dur="7s" repeatCount="indefinite"/><g transform="translate(-'+center+' 0)">'+decorated+'</g></g></g></g>'
+}
+function diver066(holiday){
+ const suit=holiday?'#e4454d':'#253c54', trim=holiday?'#fff4e7':'#7be5d7'
+ let art=`<g stroke="#162a3d" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+ <g transform="translate(-31 8)"><g><animateTransform attributeName="transform" type="rotate" values="-15;15;-15" dur="1.45s" repeatCount="indefinite"/><path d="M0 0L-26 7L-51 -2" fill="none" stroke="${suit}" stroke-width="13"/><path d="M-49 -8L-77 -12L-78 5L-51 5Z" fill="#ffd15e"/></g></g>
+ <g transform="translate(-31 8)"><g><animateTransform attributeName="transform" type="rotate" values="16;-16;16" dur="1.45s" repeatCount="indefinite"/><path d="M0 0L-26 -3L-51 12" fill="none" stroke="${suit}" stroke-width="13"/><path d="M-50 8L-78 12L-74 29L-47 20Z" fill="#ffdc72"/></g></g>
+ <rect x="-36" y="-30" width="64" height="24" rx="12" fill="#e3c46b"/><path d="M-23 -29V-8M15 -29V-8" stroke="#506272" stroke-width="6"/>
+ <rect x="-43" y="-13" width="81" height="37" rx="19" fill="${suit}"/><path d="M-29 -9V20" stroke="#263340" stroke-width="6"/><rect x="-35" y="0" width="12" height="10" rx="2" fill="#ffdb70"/>
+ <path d="M15 14Q26 34 50 23L66 13" stroke="${suit}" stroke-width="13" fill="none"/><path d="M50 23L61 15" stroke="${trim}" stroke-width="7"/><circle cx="68" cy="11" r="7" fill="#ffd3ae"/>
+ <circle cx="43" cy="-2" r="23" fill="#22394e"/><ellipse cx="48" cy="1" rx="17" ry="17" fill="#fcc6a0"/><rect x="43" y="-14" width="25" height="18" rx="6" fill="#8ce3eb" stroke="#ffda71" stroke-width="4"/><path d="M51 -10l-5 7" stroke="white" stroke-width="2.5"/><circle cx="61" cy="10" r="8" fill="#3b5265"/><circle cx="61" cy="10" r="3" fill="#a8eff0"/><path d="M61 11Q35 25 12 -21" stroke="#506d7e" stroke-width="4" fill="none"/>
+ ${holiday?hat066(43,-21,.72):''}</g>`
+ for(let i=0;i<5;i++)art+='<circle cx="63" cy="7" r="'+(2+i%3*1.4)+'" stroke="#cafaff" stroke-width="1.4" fill="#c6f8ff22"><animate attributeName="cx" values="63;72;64;82" dur="3.8s" begin="-'+(i*.76)+'s" repeatCount="indefinite"/><animate attributeName="cy" values="7;-80" dur="3.8s" begin="-'+(i*.76)+'s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.85;.45;0" dur="3.8s" begin="-'+(i*.76)+'s" repeatCount="indefinite"/></circle>'
+ return '<g id="diver066" transform="translate(-160 136)" visibility="hidden"><animateTransform attributeName="transform" type="translate" values="-160 136;230 173;610 128;960 158;960 158;610 160;230 133;-160 136;-160 136" keyTimes="0;.16;.32;.44;.5;.66;.82;.94;1" dur="30s" repeatCount="indefinite" begin="-8s"/><g id="diverHeading066"><animateTransform attributeName="transform" type="scale" values="1 1;-1 1;1 1" keyTimes="0;.5;1" calcMode="discrete" dur="30s" begin="-8s" repeatCount="indefinite"/><g transform="scale(.86)">'+art+'</g></g></g>'
+}
+function syncDiver066(active){
+ const diver=$('diver066');if(!diver)return
+ // Do not flicker during the original ticketing/boarding alternation. Change visibility off-screen.
+ const elapsed=($('art').querySelector('svg').getCurrentTime()+8)%30
+ const offscreen=(elapsed<.48||elapsed>12.8&&elapsed<15.4||elapsed>27.9)
+ if(!diver.hasAttribute('data-ready066')||offscreen){diver.setAttribute('visibility',active?'visible':'hidden');diver.setAttribute('data-ready066','')}
+}
+
+function ocean(prefix,holiday){
 let s='<defs><linearGradient id="water" x2="0" y2="1"><stop stop-color="#125173"/><stop offset=".52" stop-color="#087c96"/><stop offset="1" stop-color="#052241"/></linearGradient><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff99c"/><stop offset=".5" stop-color="#ffc442"/><stop offset="1" stop-color="#e68228"/></linearGradient></defs><rect width="800" height="440" fill="url(#water)"/><path d="M585 0L178 438H340L655 0M716 0L460 440H525L750 0M782 0L641 440H790L800 0" fill="#8cf5ec" opacity=".13"/><path d="M0 290Q88 300 180 381T510 380T800 300V440H0" fill="#08415a"/><path d="M0 367Q90 340 204 407T546 403T800 342V440H0" fill="#041f38"/>'
-for(let i=0;i<26;i++)s+='<circle cx="'+(24+i*147%760)+'" cy="'+(154+i*73%235)+'" r="'+(2+i%6)+'" stroke="#a1ffff" fill="none" opacity=".5"/>'
-for(let [x,y,k,n] of [[75,238,.76,4],[152,199,.52,1],[610,99,.91,0],[717,145,.54,1],[638,325,.79,2],[218,358,.58,0],[700,67,.44,4]])s+='<g transform="translate('+x+' '+y+') scale('+k+')">'+fish(n)+'</g>'
-s+=ship8()+friends8()
+for(let i=0;i<26;i++){
+ const x=24+i*147%760,d=8+i%8,y=455+i%4*14
+ s+='<circle class="bubble066" cx="'+x+'" cy="'+y+'" r="'+(2+i%6)+'" stroke="#a1ffff" stroke-width="1.4" fill="#a1eeff12"><animate attributeName="cy" values="'+y+';-18" dur="'+d+'s" begin="-'+(i*.91)+'s" repeatCount="indefinite"/><animate attributeName="cx" values="'+x+';'+(x+12)+';'+(x-7)+';'+(x+6)+'" dur="'+d+'s" begin="-'+(i*.91)+'s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.55;.35;0" keyTimes="0;.15;.8;1" dur="'+d+'s" begin="-'+(i*.91)+'s" repeatCount="indefinite"/></circle>'
+}
+for(let i=0;i<12;i++){
+ const d=19+i%6*2.3,y=86+i*57%306,k=.52+i%4*.12,dir=i%3!==0?1:-1,delay=i*2.13+2
+ const path='M-95 '+y+' C120 '+(y-30)+' 270 '+(y+28)+' 415 '+(y+8)+' S665 '+(y-24)+' 900 '+(y+12)
+ s+='<g class="fish066" transform="'+(dir<0?'translate(800 0) scale(-1 1)':'translate(0 0)')+'"><g><animateMotion path="'+path+'" rotate="auto" dur="'+d+'s" begin="-'+delay+'s" repeatCount="indefinite"/><g transform="scale('+k+')">'+fish(i%5)+'</g></g></g>'
+}
+s+=voyage066(holiday)+diver066(holiday)
 for(let [x,y,k,c] of [[46,450,1.2,'#ff806e'],[113,456,.8,'#55d9c3'],[760,456,1.34,'#ee8965'],[678,450,.66,'#f6b35d']])s+='<path transform="translate('+x+' '+y+') scale('+k+')" stroke="'+c+'" stroke-width="10" fill="none" stroke-linecap="round" d="M0 0Q12 -50 0 -100M4 -35L-22 -62L-25 -87M6 -56L32 -81V-102M2 -78L-10 -111M23 -74L45 -80"/>'
 return s.replaceAll('id="water"', 'id="'+prefix+'Water"').replaceAll('url(#water)','url(#'+prefix+'Water) #125173').replaceAll('id="gold"','id="'+prefix+'Gold"').replaceAll('url(#gold)','url(#'+prefix+'Gold) #ffc442')}
 const svg=(w,h,s)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" style="max-width:100%;height:auto;font-family:system-ui,sans-serif">'+s+'</svg>'
@@ -211,9 +316,9 @@ a+=ship8().replace('class="swim"','transform="translate(218 251) scale(.79)"').r
 
 return a+'</g>'
 }
-function scene16(k){if(k===4)return sunrise19();
+function scene16(k,holiday=false){if(k===4)return sunrise19();
  if(k===3)return night18()
- if(!k)return ocean('sub')
+ if(!k)return ocean('sub',holiday)
  let s='<defs><linearGradient id="depth16" x2="0" y2="1"><stop stop-color="#0d3a50"/><stop offset="1" stop-color="#041f39"/></linearGradient></defs><rect width="800" height="440" fill="url(#depth16)"/>'
  if(k===1){
  s+='<g class="coat15">';for(let i=0;i<45;i++)s+='<path d="M'+(i*83%900)+' -20l-8 20" stroke="#a1dfff" opacity=".45" stroke-width="3"><animateTransform attributeName="transform" type="translate" from="0 0" to="-90 300" dur=".95s" begin="-'+i*.123+'s" repeatCount="indefinite"/></path>'
@@ -290,8 +395,11 @@ function draw(){
  let k=manual17||((v<420||list.length&&!rows.length)?3:0)
  const wake=!k&&!list.length
  const stage=document.querySelector('main')
- const key16=wake?4:k||0
- if(sceneKey16!==key16){sceneKey16=key16;$('art').innerHTML=svg(800,440,scene16(key16).replace(/<rect width="800" height="440"[^>]*>/,""));stage.classList.toggle('special16',key16>0&&key16<4);stage.dataset.special=key16}
+ const key16=wake?4:k||0,holiday=christmas066(day),visualKey=key16+':'+(key16===0&&holiday)
+ stage.classList.toggle('xmas066',holiday)
+ if(sceneKey16!==visualKey){sceneKey16=visualKey;$('art').innerHTML=svg(800,440,scene16(key16,holiday).replace(/<rect width="800" height="440"[^>]*>/,""));stage.classList.toggle('special16',key16>0&&key16<4);stage.dataset.special=key16}
+ $('right').classList.toggle('rows066',!wake&&!k)
+ syncDiver066(!wake&&!k&&rows.some(x=>!x.sailed&&x.d>v&&x.state!==12&&(x===next||x.d-v<=10)))
  stage.classList.toggle('wake8',wake);stage.classList.toggle('spark8',wake&&live.clear===true)
  if(wake){
  document.querySelector('main').classList.remove('meal');document.documentElement.lang='ko';$('brand').textContent=tr[0][0];document.querySelector('time').innerHTML=date.replaceAll('-','.')+'　KST<b>'+fmt(v%1440)+'</b>'
@@ -343,11 +451,14 @@ function draw(){
  return
  }
  if(final){$('label').textContent=e[5]+' · '+e[6]}
- const pages=Math.max(1,Math.ceil(rows.length/4)),page=Math.floor(elapsed/6)%pages
- right.innerHTML='<div class=line><h1>'+(final?e[0]:t[3])+'</h1><span>'+(pages>1?(page+1)+' / '+pages:t[4])+'</span></div><div class=head><div>'+t[5]+'</div><div>'+t[6]+'</div><div>'+t[7]+'</div></div>'+rows.slice(4*page,4*page+4).map(x=>{
+ const count066=Math.max(1,rows.length)
+ right.style.setProperty('--count066',count066)
+ right.style.setProperty('--time066',Math.min(3,18.4/count066)+'cqw')
+ right.style.setProperty('--status066',Math.min(2.1,14.8/count066)+'cqw')
+ right.innerHTML='<div class=line><h1>'+(final?e[0]:t[3])+'</h1><span>'+t[4]+'</span></div><div class=head><div>'+t[5]+'</div><div>'+t[6]+'</div><div>'+t[7]+'</div></div><div id="rows066">'+rows.map(x=>{
  const left=x.d-v,state=x.sailed?(left<=-65?41:13):left<=0?42:left<=10?(x.state===12?9:8+phase):x.state===12?12:x===next&&!lunch?8:x.state
  return '<div class="row '+((x===next||x===last&&final)?'next':'')+'"><b>'+(x.sailed?fmt(x.d):x.time)+'</b><i>'+(state===42?'—':fmt(x.d+80))+'</i><span style="color:'+(state===41?'#ffce79':state===13&&!final?'#abc4d6':state===11?'#ffcc77':state===12?'#ff9b93':'inherit')+'">'+(state===42?['출항 확인 중','待确认','Pending'][lang]:state===41?e[1]:t[state])+'</span></div>'
- }).join('')+(!rows.length?'<div class=alert>'+t[35]+'</div>':'')
+ }).join('')+'</div>'+(!rows.length?'<div class=alert>'+t[35]+'</div>':'')
 }
 setInterval(()=>{phase=1-phase;elapsed++;if(!phase)lang=(lang+1)%3;draw()},1500)
 const board15=document.querySelector('main'),status15=document.createElement('small')
