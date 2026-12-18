@@ -1,4 +1,4 @@
-import {office068} from './office068.js?v=0681'
+import {office068} from './office068.js?v=0682'
 export async function office(root,db,viewer=false){
  const def=['VIP','유운비','세인','화청','러다','엔조이','신치커','럭키투어']
  let rooms=def

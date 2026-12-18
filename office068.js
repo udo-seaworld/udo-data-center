@@ -1,4 +1,6 @@
 const labels={open:'예약 가능',recruit:'모객 중',near:'마감 임박',full:'예약 마감',unknown:'예약 확인 중'}
+// UDO 068.2
+const arrivalURL='https://udo-seaworld.github.io/udo-data-center/arrival-map.html'
 const guideURL='https://udo-seaworld.github.io/udo-data-center/guide.html?tab=service'
 const dayAt=(offset=0)=>new Date(Date.now()+32400000+offset*86400000).toISOString().slice(0,10)
 const formatKST=value=>{const n=Date.parse(value);return Number.isFinite(n)?new Date(n+32400000).toISOString().slice(0,16).replace('T',' ')+' KST':'미확인'}
@@ -41,7 +43,7 @@ export function office068(root,db,viewer=false){
  function drawText(){
    if(record?.ready&&typeof record.body==='string'){
      const body=composed();el('text').textContent=body
-     el('count').textContent=body.length+'자'+(dayOffset?'':' / 200자'+(body.length>200?' · 카카오톡 공유 길이 초과':''))
+     el('count').textContent=body.length+'자 / 200자'+(body.length>200?' · 카카오톡 공유 길이 초과':'')
    }
    buttons()
  }
@@ -53,12 +55,12 @@ export function office068(root,db,viewer=false){
    const can=!!record?.ready&&typeof record.body==='string'&&!viewer&&!busy
    el('copy').disabled=!can
    el('native').disabled=!can||typeof navigator.share!=='function'
-   el('kakao').hidden=dayOffset===1
-   el('settings').hidden=dayOffset===1||viewer
-   if(dayOffset===1||viewer)el('kakao-config').hidden=true
+   el('kakao').hidden=false
+   el('settings').hidden=viewer
+   if(viewer)el('kakao-config').hidden=true
    el('connection').textContent=requiresReload?'키 변경 전 새로고침이 필요합니다.':window.Kakao?.isInitialized?.()?'카카오톡 공유 연결됨':kakaoBusy?'연결 중…':'카카오톡 공유 미연결'
-   el('kakao').disabled=!can||dayOffset===1||composed().length>200||requiresReload||!window.Kakao?.isInitialized?.()
-   el('note').textContent=viewer?'조회 전용 계정':dayOffset===1?'명일은 링크 없는 텍스트 공유 또는 복사 후 카카오톡에서 붙여넣기. 자동 발송 아님.':'내용과 받는 대상을 확인한 뒤 발송해 주세요. 가이드 링크가 함께 공유됩니다.'
+   el('kakao').disabled=!can||composed().length>200||requiresReload||!window.Kakao?.isInitialized?.()
+   el('note').textContent=viewer?'조회 전용 계정':dayOffset===1?'명일 카카오톡 공유에는 고객용 매표소·승선신고서 안내맵이 포함됩니다. 텍스트 공유·복사는 링크 없이 유지됩니다.':'내용과 받는 대상을 확인한 뒤 발송해 주세요. 가이드 링크가 함께 공유됩니다.'
  }
  function paint(x){
    record=x;lastPaint=Date.now()
@@ -75,7 +77,8 @@ export function office068(root,db,viewer=false){
      el('scheduled').textContent=d?'16:50 자동 초안 저장 · '+formatKST(d.created)+(d.body!==x.body?' · 최신 자료와 달라 현재 초안을 확인하세요.':' · 발송 대기'):x.clock<'16:50'?'매일 16:50 자동 초안 작성 예정 · 지금도 최신 문구 확인 가능':'16:50 이후 자동 초안 대기 · 저장 자료 및 서버 일정 확인'
    }else el('scheduled').textContent=x.sight?.saved?'운항부 시야 '+x.sight.saved+' 저장':'운항부 시야 입력 대기'
    el('text').textContent=x.ready&&x.body?composed(x.body):(x.reason||'안내문 생성 대기')
-   el('guide').hidden=dayOffset===1||!x.ready
+   el('guide').hidden=!x.ready
+   el('guide').textContent=dayOffset?'매표소·승선신고서 안내':'가이드 전용 페이지'
    el('count').textContent=''
    drawText()
  }
@@ -115,7 +118,7 @@ export function office068(root,db,viewer=false){
  function fresh(){if(!freshness())return false;if(Date.now()-lastPaint>45000){status('자료가 45초 이상 지났습니다. 최신 자료를 다시 조회해 주세요.');return false}return true}
  el('copy').onclick=async()=>{if(!fresh())return;const body=await verified();if(!body)return;const text=body+(dayOffset?'':'\n\n[가이드 전용 페이지]\n'+guideURL);try{await navigator.clipboard.writeText(text);status('복사 완료 · 카카오톡에서 붙여넣어 주세요.')}catch{status('복사 권한이 없습니다. 안내문을 직접 선택해 복사해 주세요.')}}
  el('native').onclick=async()=>{if(!fresh())return;try{await navigator.share({text:composed()+(dayOffset?'':'\n\n'+guideURL)});status('공유창에서 전송 여부를 확인해 주세요.')}catch(e){status(e.name==='AbortError'?'공유를 취소했습니다.':'기기 공유를 열 수 없습니다. 안내문 복사를 사용하세요.')}}
- el('kakao').onclick=async()=>{if(!fresh()||dayOffset||requiresReload||composed().length>200||!window.Kakao?.isInitialized?.())return;try{await window.Kakao.Share.sendDefault({objectType:'text',text:composed(),buttonTitle:'가이드 전용 페이지',link:{webUrl:guideURL,mobileWebUrl:guideURL}});status('카카오톡에서 받는 분과 실제 발송 결과를 확인하세요.')}catch{status('공유창 연결 실패 · 카카오 설정 또는 팝업을 확인하세요.')}}
+ el('kakao').onclick=async()=>{if(!fresh()||requiresReload||composed().length>200||!window.Kakao?.isInitialized?.())return;try{const url=dayOffset?arrivalURL:guideURL;await window.Kakao.Share.sendDefault({objectType:'text',text:composed(),buttonTitle:dayOffset?'매표소·승선신고서 안내':'가이드 전용 페이지',link:{webUrl:url,mobileWebUrl:url}});status('카카오톡에서 받는 분과 실제 발송 결과를 확인하세요.')}catch{status('공유창 연결 실패 · 카카오 설정 또는 팝업을 확인하세요.')}}
  function kakaoConnect(key,save=true){
    if(viewer||kakaoBusy)return
    if(requiresReload){el('connection').textContent='키 변경 전 페이지를 새로고침해 주세요.';return}
