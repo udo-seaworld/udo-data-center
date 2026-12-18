@@ -447,7 +447,7 @@ function draw(){
  foot.className=k||final?'closed':''
  const price=n=>lang===0?n+'원':'₩'+n
  foot.innerHTML=k||final?lang?'<span style="font-size:2.1cqw">'+(k===1||k===2?e[3]:e[7])+'</span>':'<b>'+t[23]+'</b><span>064-784-2333</span>':'<b>'+t[14]+'</b><span>'+t[15]+'　<strong>'+price('55,000')+'</strong></span><span>'+t[16]+'　<strong>'+price('35,000')+'</strong></span><span>'+t[17]+'</span>'
- const lunch=!k&&live.meal&&v>=690&&v<780&&!list.some(x=>['12:00','12:45'].includes(x.time))
+ const lunch=!k&&v>=690&&v<780&&!list.some(x=>['12:00','12:45'].includes(x.time))
  document.querySelector('main').classList.toggle('meal',lunch);if(lunch){
  document.querySelector('main').classList.add('meal')
  $('meal').classList.toggle('diving',real?dailyScene(day)==='diver':peek?peek===1:dailyScene(date)==='diver');$('mealtime').textContent=['점심시간','午休时间','Lunch break'][lang]
