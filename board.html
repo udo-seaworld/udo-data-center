@@ -76,6 +76,9 @@ main{width:min(100vw,177.77777vh)!important}body{overflow:hidden}#pending65{posi
 #right.rows066 .row span{font-size:var(--status066);padding:0 .25cqw;overflow-wrap:anywhere}
 html[lang=en] #right.rows066 .row span{font-size:calc(var(--status066)*.87)}
 #right.rows066 .row b,#right.rows066 .row i{white-space:nowrap}
+#right.rows066 .status067{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.01;min-height:0}
+#right.rows066 .booking067{display:block;font-size:calc(var(--status066)*.62);letter-spacing:0;line-height:1.02;white-space:nowrap;margin-top:.05cqw}
+html[lang=en] #right.rows066 .booking067{font-size:calc(var(--status066)*.56)}
 #art>svg{overflow:hidden}
 article .label,article .large,article .eta{position:relative;z-index:1}
 #meal .xmas066-only{display:none}
@@ -338,12 +341,33 @@ function scene16(k,holiday=false){if(k===4)return sunrise19();
 
 let sceneKey16=-1
 const tr=[
-'씨월드 우도잠수함|다음 출항|출항까지 #분|오늘의 운항 현황|성산항 왕복 · 약 80분|출항|입항 예정|상태|발권 중|탑승 중|예약 가능|마감 임박|예약 마감|운항 중|정요금|성인·청소년|소인|해양도립공원료 별도|잠수함 운항 안내|전 항차 결항|기상 악화|오늘 잠수함 운항을 쉽니다.|예약 변경은 예약실로 문의해 주세요.|예약 및 변경 문의|정기 안전검사|휴항 기간|운항 재개 예정|안전한 운항을 위해 선박을 점검합니다.|우도잠수함|운항 종료|오늘의 운항을 마쳤습니다.|함께해 주셔서 감사합니다.|오늘의 운항|다음 출항 없음|입항까지 #분|운항 일정 확인 중|오늘의 항차|출항 전|성산항|1월 22일 (금)|1월 9일 (토) ~ 1월 21일 (목)',
-'牛岛潜水艇|下次出发|距出发 # 分钟|今日航班|城山港往返 · 约80分钟|出发|预计返回|状态|正在售票|正在登船|可预约|即将售罄|预约已满|航行中|标准票价|成人及青少年|儿童|海洋道立公园门票另付|潜水艇运营公告|全天停航|天气恶劣|今日暂停运营。|感谢您的理解。|预约及变更|定期安全检查|停航日期|预计复航|为确保安全，船舶将接受定期检查。|牛岛潜水艇|今日结束|今日航班已结束。|感谢您的光临！|今日航班|无后续航班|距返港 # 分钟|航班待确认|今日航班|等待出发|城山港|1月22日（周五）|1月9日（周六）至21日（周四）',
-'Udo Submarine|Next departure|Leaves in # min|Today’s departures|Seongsan · 80 min round trip|Departure|Est. return|Status|Ticketing|Boarding|Available|Almost full|Booking closed|Underway|Fares|Adult / Teen|Child|Marine park fee extra|Submarine service notice|Cancelled|Bad weather|All trips cancelled today.|Thank you for understanding.|Bookings & changes|Safety inspection|Service paused|Resumes|Annual vessel safety checks.|Udo Submarine|Closed|No more trips today.|Thank you for joining us!|Today’s service|No more trips|Return in # min|Schedule pending|Today’s trips|Before departure|Seongsan|Fri, Jan 22|Sat, Jan 9 – Thu, Jan 21'
+'씨월드 우도잠수함|다음 출항|출항까지 #분|오늘의 운항 현황|성산항 왕복 · 약 80분 · 예정 기준|출항|입항 예정|상태|발권 중|탑승 중|예약 가능|마감 임박|예약 마감|운항 중|정요금|성인·청소년|소인|해양도립공원료 별도|잠수함 운항 안내|전 항차 결항|기상 악화|오늘 잠수함 운항을 쉽니다.|예약 변경은 예약실로 문의해 주세요.|예약 및 변경 문의|정기 안전검사|휴항 기간|운항 재개 예정|안전한 운항을 위해 선박을 점검합니다.|우도잠수함|운항 종료|오늘의 운항을 마쳤습니다.|함께해 주셔서 감사합니다.|오늘의 운항|다음 출항 없음|입항까지 #분|운항 일정 확인 중|오늘의 항차|출항 전|성산항|1월 22일 (금)|1월 9일 (토) ~ 1월 21일 (목)',
+'牛岛潜水艇|下次出发|距出发 # 分钟|今日航班|城山港往返 · 约80分钟 · 预计|出发|预计返回|状态|正在售票|正在登船|可预约|即将售罄|预约已满|航行中|标准票价|成人及青少年|儿童|海洋道立公园门票另付|潜水艇运营公告|全天停航|天气恶劣|今日暂停运营。|感谢您的理解。|预约及变更|定期安全检查|停航日期|预计复航|为确保安全，船舶将接受定期检查。|牛岛潜水艇|今日结束|今日航班已结束。|感谢您的光临！|今日航班|无后续航班|距返港 # 分钟|航班待确认|今日航班|等待出发|城山港|1月22日（周五）|1月9日（周六）至21日（周四）',
+'Udo Submarine|Next departure|Leaves in # min|Today’s departures|Seongsan · Est. 80 min|Departure|Est. return|Status|Ticketing|Boarding|Available|Almost full|Booking closed|Underway|Fares|Adult / Teen|Child|Marine park fee extra|Submarine service notice|Cancelled|Bad weather|All trips cancelled today.|Thank you for understanding.|Bookings & changes|Safety inspection|Service paused|Resumes|Annual vessel safety checks.|Udo Submarine|Closed|No more trips today.|Thank you for joining us!|Today’s service|No more trips|Return in # min|Schedule pending|Today’s trips|Before departure|Seongsan|Fri, Jan 22|Sat, Jan 9 – Thu, Jan 21'
 ].map(s=>s.split('|'))
 let manual17=0,lang=0,phase=0,elapsed=0,mode=0,live=null,offset=0,received=0
 const cfg={reasons:[]}
+// 067: timetable stages (dates are KST); actual departure, when recorded, replaces the estimate.
+const stage067=[
+ ['예약 확인 중','예약 확인 중','탑승준비','출항','해저탐험중','입항준비중','입항완료','출항 확인 중'],
+ ['预约待确认','预约待确认','登船准备','出发','海底探险中','准备返港','已返港','确认出发中'],
+ ['Check bookings','Check bookings','Prepare to board','Departed','Undersea tour','Preparing return','Returned','Confirming departure']
+]
+function statusText067(s,l=lang){return s===43?stage067[l][0]:s===44?stage067[l][2]:s===45?stage067[l][3]:s===46?stage067[l][4]:s===47?stage067[l][5]:s===48?stage067[l][6]:s===42?stage067[l][7]:tr[l][s]}
+function state067(x,v,p=phase){
+ const left=x.d-v
+ if(left>30)return x.state
+ if(left>10)return 8
+ if(left>7)return p?44:8
+ if(left>2)return 9
+ if(left>0)return 42
+ if(left> -25)return 45
+ if(left> -60)return 46
+ if(left> -80)return 47
+ return 48
+}
+const stateColor067=s=>s===12?'#ff9b93':s===11||s===47?'#ffcc77':s===43||s===42?'#e7c990':s===48?'#9ae4bd':s>=45&&s<=46?'#abc4d6':'inherit'
+
 const m=t=>+t.slice(0,2)*60 + +t.slice(3),fmt=v=>String(Math.floor(v/60)%24).padStart(2,'0')+':'+String(Math.floor(v%60)).padStart(2,'0')
 const extra=[
 ['오늘 출항 종료','입항 중','우도 앞바다의 너울이 강해 오늘은 고객님의 안전을 위해 잠수함 운항을 쉽니다.','발걸음해 주신 고객님께 너른 양해를 부탁드립니다.','예약 변경은 아래 번호로 문의해 주세요.','마지막 항차','입항 예정','이용해 주셔서 감사합니다.'],
@@ -388,18 +412,20 @@ function draw(){
  const t=tr[lang],v=now.getUTCHours()*60+now.getUTCMinutes()+now.getUTCSeconds()/60
  manual17=live.notice;cfg.reasons=live.reasons
  const list=[...new Set([...Object.keys(live.slots),...Object.keys(live.actual)])].sort().map(time=>{
- const actual=Date.parse(live.actual[time]),sailed=Number.isFinite(actual)
- return {time,sailed,d:sailed?(actual-Date.parse(day+'T00:00:00+09:00'))/60000:m(time),state:+live.slots[time]||10}
- }).filter(x=>x.sailed||!live.held.includes(x.time))
- const rows=list.filter(x=>!x.sailed||x.d+80>v),next=rows.find(x=>!x.sailed&&x.d>v),current=rows.find(x=>x.sailed)
+ const actual=Date.parse(live.actual[time]),recorded=Number.isFinite(actual)
+ const d=recorded?(actual-Date.parse(day+'T00:00:00+09:00'))/60000:m(time)
+ const state=[10,11,12,43].includes(+live.slots[time])?+live.slots[time]:43
+ return {time,recorded,sailed:d<=v,d,state}
+ }).filter(x=>x.recorded||!live.held.includes(x.time))
+ const rows=list.filter(x=>x.d+85>v),next=rows.find(x=>!x.sailed&&x.d>v),current=rows.find(x=>x.sailed&&v<x.d+80)||rows.find(x=>x.sailed)
  let k=manual17||((v<420||list.length&&!rows.length)?3:0)
  const wake=!k&&!list.length
  const stage=document.querySelector('main')
- const key16=wake?4:k||0,holiday=christmas066(day),visualKey=key16+':'+(key16===0&&holiday)
+ const key16=wake?4:k||0,holiday=live.christmas_active===true&&live.christmas_ended===false&&christmas066(day),visualKey=key16+':'+(key16===0&&holiday)
  stage.classList.toggle('xmas066',holiday)
  if(sceneKey16!==visualKey){sceneKey16=visualKey;$('art').innerHTML=svg(800,440,scene16(key16,holiday).replace(/<rect width="800" height="440"[^>]*>/,""));stage.classList.toggle('special16',key16>0&&key16<4);stage.dataset.special=key16}
  $('right').classList.toggle('rows066',!wake&&!k)
- syncDiver066(!wake&&!k&&rows.some(x=>!x.sailed&&x.d>v&&x.state!==12&&(x===next||x.d-v<=10)))
+ syncDiver066(!wake&&!k&&rows.some(x=>!x.sailed&&x.d-v<=30&&x.d-v>7))
  stage.classList.toggle('wake8',wake);stage.classList.toggle('spark8',wake&&live.clear===true)
  if(wake){
  document.querySelector('main').classList.remove('meal');document.documentElement.lang='ko';$('brand').textContent=tr[0][0];document.querySelector('time').innerHTML=date.replaceAll('-','.')+'　KST<b>'+fmt(v%1440)+'</b>'
@@ -408,16 +434,16 @@ function draw(){
  const f=document.querySelector('footer');f.className='closed';f.innerHTML='<b>예약실</b><span>064-784-2333</span>';return}
  document.documentElement.lang=['ko','zh-Hans','en'][lang]
  $('brand').textContent=t[0];document.querySelector('time').innerHTML=date.replaceAll('-','.')+'　KST<b>'+fmt(v%1440)+'</b>'
- $('label').textContent=k===1?t[32]:k===2?t[24]:k===3?t[32]:next?t[1]:current?(v>=current.d+65?extra[lang][1]:t[13]):t[36]
+ $('label').textContent=k===1?t[32]:k===2?t[24]:k===3?t[32]:next?t[1]:current?statusText067(state067(current,v)):t[36]
  $('big').textContent=k===1?t[19]:k===2?'1.9 – 1.21':k===3?t[29]:next?next.time:current?fmt(current.d):'—'
  $('big').style.fontSize=k?(lang===2?'4.7cqw':'4.55cqw'):'8.3cqw'
- $('eta').textContent=k===2?'2027':k===1?'':k?t[38]:next?t[2].replace('#',Math.ceil(next.d-v)):current?t[34].replace('#',Math.ceil(current.d+80-v)):t[35]
+ $('eta').textContent=k===2?'2027':k===1?'':k?t[38]:next?t[2].replace('#',Math.ceil(next.d-v)):current?(v>=current.d+80?statusText067(48):t[34].replace('#',Math.max(0,Math.ceil(current.d+80-v)))):t[35]
  if(!k&&!current&&!next){$('big').textContent='—';$('eta').textContent=''}
  const e=extra[lang],last=rows.slice().sort((a,b)=>a.d-b.d).at(-1),final=!k&&last&&rows.every(x=>x.sailed)&&v>=last.d+5
  if(final){
  $('label').textContent=e[6]
  $('big').textContent=fmt(last.d+80)
- $('eta').textContent=t[34].replace('#',Math.ceil(last.d+80-v))
+ $('eta').textContent=v>=last.d+80?statusText067(48):t[34].replace('#',Math.max(0,Math.ceil(last.d+80-v)))
  }
  const right=$('right'),foot=document.querySelector('footer')
  foot.className=k||final?'closed':''
@@ -430,9 +456,9 @@ function draw(){
  const sailing=rows.filter(r=>r.sailed)
  $('seaPart').hidden=!sailing.length
  $('seaLabel').textContent=sailing.map(r=>t[6]+' '+fmt(r.d+80)).join(' / ')
- $('atsea').textContent=sailing.map(r=>r.time+'  '+(v>=r.d+65?e[1]:t[13])).join('   ')
+ $('atsea').textContent=sailing.map(r=>r.time+'  '+statusText067(state067(r,v))).join('   ')
  $('pmLabel').textContent=['오후 예약 가능 시간','下午可预约班次','Afternoon availability'][lang]
- const pm=rows.filter(r=>!r.sailed&&r.d>=780&&r.state!==12).map(r=>r.time)
+ const pm=rows.filter(r=>!r.sailed&&r.d>=780&&[10,11].includes(r.state)).map(r=>r.time)
  $('pmtimes').textContent=pm.join('  ·  ')||['예약 가능 항차 없음','暂无可预约班次','No trips available'][lang]
  $('pmtimes').style.fontSize=pm.length>4?'2.12cqw':pm.length>3?'2.85cqw':'3.35cqw'
  return
@@ -456,8 +482,9 @@ function draw(){
  right.style.setProperty('--time066',Math.min(3,18.4/count066)+'cqw')
  right.style.setProperty('--status066',Math.min(2.1,14.8/count066)+'cqw')
  right.innerHTML='<div class=line><h1>'+(final?e[0]:t[3])+'</h1><span>'+t[4]+'</span></div><div class=head><div>'+t[5]+'</div><div>'+t[6]+'</div><div>'+t[7]+'</div></div><div id="rows066">'+rows.map(x=>{
- const left=x.d-v,state=x.sailed?(left<=-65?41:13):left<=0?42:left<=10?(x.state===12?9:8+phase):x.state===12?12:x===next&&!lunch?8:x.state
- return '<div class="row '+((x===next||x===last&&final)?'next':'')+'"><b>'+(x.sailed?fmt(x.d):x.time)+'</b><i>'+(state===42?'—':fmt(x.d+80))+'</i><span style="color:'+(state===41?'#ffce79':state===13&&!final?'#abc4d6':state===11?'#ffcc77':state===12?'#ff9b93':'inherit')+'">'+(state===42?['출항 확인 중','待确认','Pending'][lang]:state===41?e[1]:t[state])+'</span></div>'
+ const state=state067(x,v),showBooking=!x.sailed&&x.d-v<=30&&x.state!==10
+ const badge=showBooking?'<small class="booking067" style="color:'+stateColor067(x.state)+'">'+statusText067(x.state)+'</small>':''
+ return '<div class="row '+((x===next||x===last&&final)?'next':'')+'"><b>'+(x.recorded?fmt(x.d):x.time)+'</b><i>'+fmt(x.d+80)+'</i><span class="status067" style="color:'+stateColor067(state)+'">'+statusText067(state)+badge+'</span></div>'
  }).join('')+'</div>'+(!rows.length?'<div class=alert>'+t[35]+'</div>':'')
 }
 setInterval(()=>{phase=1-phase;elapsed++;if(!phase)lang=(lang+1)%3;draw()},1500)
@@ -504,9 +531,9 @@ async function refresh65(){
  loading=true
  try{
  const {URL,KEY}=await import('./config.js')
- const res=await fetch(URL+'/rest/v1/rpc/tv_read065',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:'{}',cache:'no-store',signal:AbortSignal.timeout(8500)})
+ const res=await fetch(URL+'/rest/v1/rpc/tv_read067',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:'{}',cache:'no-store',signal:AbortSignal.timeout(8500)})
  const x=await res.json()
- if(!res.ok||!x?.actual||!x.slots||!Array.isArray(x.held)||!Number.isFinite(Date.parse(x.now)))throw Error()
+ if(!res.ok||!x?.actual||!x.slots||!Array.isArray(x.held)||typeof x.christmas_active!=='boolean'||typeof x.christmas_ended!=='boolean'||!Number.isFinite(Date.parse(x.now)))throw Error()
  offset=Date.parse(x.now)-Date.now();received=Date.now();live=x;draw()
  }catch(e){if(!live){$('pending65').textContent='운항 정보 연결을 확인해 주세요 · 자동 재시도 중'}}
  finally{loading=false}
