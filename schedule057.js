@@ -1,4 +1,4 @@
-export function schedule(root,db,viewer){
+export function schedule(root,db,viewer,legacy=false){
  let data,i=0,dirty=false,busy=false
  const q=s=>root.querySelector(s),url='https://udo-seaworld.github.io/udo-data-center/guide.html'
  const defaults='09:00 09:45 10:30 11:15 12:00 12:45 13:30 14:15 15:00 15:45 16:30'.split(' ')
@@ -22,14 +22,14 @@ export function schedule(root,db,viewer){
  const p=data.plans[i],times=[...new Set([...defaults,...p.slots,p.first].filter(Boolean))].sort(),saved=data.drafts.filter(x=>x.d===p.d)
  const selected=new Set(p.slots)
  root.innerHTML=`<style>[data-schedule] button[aria-pressed=true]{background:#66dfcf;color:#092738}[data-schedule] fieldset{padding:0;border:0;min-width:0}[data-schedule] pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0a2034;color:white;padding:16px;border-radius:12px;font:inherit}[data-schedule] output{display:block;color:#fabf72}[data-schedule] input{max-width:145px}</style>
- <div class=box><b>가이드 항차 일정</b>　<small>한국 시간 · 초안 자동 작성 / 발송은 직원 확인</small>
- <p>07:00 금일 안내　·　16:00 명일 안내　·　16:50 변경 시 정정</p>
+ <div class=box><b>${legacy?'기존 일정 예외 설정':'가이드 항차 일정'}</b>　<small>${legacy?'기존 보류 상태 확인 / 해제용':'한국 시간 · 초안 자동 작성 / 발송은 직원 확인'}</small>
+ <p>${legacy?'자동 안내문은 위의 068 화면을 사용하세요. 명일 초안은 16:50에 작성됩니다.':'07:00 금일 안내　·　16:00 명일 안내　·　16:50 변경 시 정정'}</p>
  <div class=line56><button data-day aria-pressed="${!i}">금일 ${data.today}</button><button data-day aria-pressed="${!!i}">명일 ${data.tomorrow}</button><button data-refresh>최신 일정 조회</button></div>
  <fieldset ${viewer?'disabled':''}><p><b>첫항차</b>　<input type=time aria-label="첫항차" value="${p.first||''}">　<small>매진이어도 첫 출항 시각은 유지하세요.</small></p>
  <b>예약 가능한 시간</b><div class=line56 data-slots style="margin:10px 0"></div>
  <div class=line56><input type=time aria-label="시간 추가"><button data-add>시간 추가</button><button data-zero>전체 해제</button></div>
  <p><label><input type=checkbox ${p.held?'checked':''}> 결항·미확정 보류 (공개 중지)</label></p>
- <div class=line56><button data-save>일정 저장 및 항차 공개</button>${i&&!saved.length&&data.clock<'16:00'?'<button data-early>조기 확정 · 초안 작성</button>':''}</div></fieldset>
+ <div class=line56><button data-save>일정 저장 및 항차 공개</button>${!legacy&&i&&!saved.length&&data.clock<'16:00'?'<button data-early>조기 확정 · 초안 작성</button>':''}</div></fieldset>
  <output role=status></output><div data-preview><h3>최신 안내문</h3><pre></pre><div class=line56></div><small></small></div>
  <details><summary>오늘 자동 작성 이력 · ${saved.length}건</summary></details></div>`
  const [first,extra,hold]=root.querySelectorAll('input')
@@ -54,6 +54,7 @@ export function schedule(root,db,viewer){
  if(q('[data-early]'))q('[data-early]').onclick=()=>save(true)
  q('pre').textContent=p.body||(p.held?'보류 중 · 기존 초안은 사용하지 마세요.':'첫항차와 예약 가능 시간을 확인하고 저장하세요.')
  for(const x of saved){const pre=document.createElement('pre');pre.textContent=x.created.slice(11,16)+' · '+({am:'금일',pm:'명일',fix:'정정'}[x.k])+'\n'+x.body;q('details').append(pre)}
+ if(legacy){q('[data-preview]').hidden=true;q('details').hidden=true;return}
  if(!p.body||viewer)return
  const status=q('[data-preview] small')
  function action(title,run){const b=document.createElement('button');b.textContent=title;b.onclick=async()=>{try{

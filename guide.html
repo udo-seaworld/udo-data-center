@@ -85,12 +85,28 @@ async function updateBoard(){
  try{
  if(!/^20\d\d-\d\d-\d\d$/.test(target)||target<dayNow.slice(0,10)){box.textContent='지난 일정 또는 잘못된 날짜입니다.';return}
  const {URL,KEY}=await import('./config.js')
- const r=await fetch(URL.replace(/\/$/,'')+'/rest/v1/rpc/udo_plan031_board',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({target}),cache:'no-store',signal:AbortSignal.timeout(9000)})
+ const isToday=target===dayNow.slice(0,10)
+ const r=await fetch(URL.replace(/\/$/,'')+'/rest/v1/rpc/'+(isToday?'udo_guide_board068':'udo_plan031_board'),{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(isToday?{}:{target}),cache:'no-store',signal:AbortSignal.timeout(9000)})
  if(!r.ok)throw Error()
- const obj=await r.json(),list=(obj?.slots||[]).filter(t=>target>dayNow.slice(0,10)||t>dayNow.slice(11))
+ const obj=await r.json()
  box.innerHTML='<b></b><div></div>'
- box.firstChild.textContent=(target===dayNow.slice(0,10)?'금일':'명일')+' 공개 항차'
- box.lastChild.textContent=(list.join(' · ')||'공개된 항차 없음 · 예약실 문의')
+ box.firstChild.textContent=(isToday?'금일':'명일')+' 공개 항차'
+ const host=box.lastChild
+ if(isToday){
+   if(obj?.day!==target||!Array.isArray(obj.slots))throw Error()
+   if(obj.notice){host.textContent=obj.notice===1?'금일 결항 안내 · 예약실 문의':'운항 중지 안내 · 예약실 문의';return}
+   const status={open:'예약 가능',recruit:'모객 중',near:'마감 임박',full:'예약 마감',unknown:'예약 확인 중'}
+   for(const x of obj.slots){
+     if(!status[x.state]||!/^\d\d:\d\d$/.test(x.time))continue
+     const row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #68869b55'
+     const t=document.createElement('strong'),b=document.createElement('span');t.textContent=x.time;b.textContent=status[x.state];b.style.color=x.state==='open'?'#74dfcd':['near','recruit'].includes(x.state)?'#ffcb79':x.state==='full'?'#ff9c96':'inherit';row.append(t,b);host.append(row)
+   }
+   if(!host.children.length)host.textContent='공개된 항차 없음 · 예약실 문의'
+   if(obj.slots.some(x=>x.state==='recruit')){const note=document.createElement('small');note.textContent='오전 중 추가 예약이 없으면 모객 중인 항차는 미운항될 수 있습니다.';host.append(note)}
+ }else{
+   const list=(obj?.slots||[]).filter(t=>typeof t==='string'&&/^\d\d:\d\d$/.test(t))
+   host.textContent=list.join(' · ')||'공개된 항차 없음 · 예약실 문의'
+ }
  }catch{box.textContent='항차 조회 실패 · 예약실에 문의해 주세요.'}finally{inFlight=false}
 }
 document.querySelectorAll('nav button')[2].addEventListener('click',updateBoard)

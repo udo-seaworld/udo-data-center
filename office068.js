@@ -1,0 +1,93 @@
+const labels={open:'예약 가능',recruit:'모객 중',near:'마감 임박',full:'예약 마감',unknown:'예약 확인 중'}
+const guideURL='https://udo-seaworld.github.io/udo-data-center/guide.html?tab=service'
+const dayAt=(offset=0)=>new Date(Date.now()+32400000+offset*86400000).toISOString().slice(0,10)
+const formatKST=value=>{const n=Date.parse(value);return Number.isFinite(n)?new Date(n+32400000).toISOString().slice(0,16).replace('T',' ')+' KST':'미확인'}
+export function office068(root,db,viewer=false,openSettings=()=>{}){
+ let dayOffset=0,record=null,busy=false,seq=0,closed=false,lastPaint=0
+ root.innerHTML=`<style>.o68{line-height:1.5}.o68 .o68head,.o68 .o68actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.o68 .o68head button[aria-pressed=true]{background:#70dfd0;color:#0b2938}.o68 .o68chat{background:#b2c7d9;color:#132e42;padding:15px;border-radius:16px;margin:12px 0}.o68 .o68sender{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:10px}.o68 .o68avatar{display:grid;place-items:center;background:#103a52;color:#72dfd0;font-weight:800;font-size:12px;width:40px;height:40px;border-radius:13px}.o68 .o68bubble{background:white;color:#182a36;padding:15px;border-radius:14px;margin-left:50px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}.o68 .o68meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;opacity:.85}.o68 .o68slots{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.o68 .o68slots span{border:1px solid #4c7184;border-radius:8px;padding:5px 9px;font-size:12px}.o68 .o68slots span[data-code=open]{color:#77dbc9}.o68 .o68slots span[data-code=recruit],.o68 .o68slots span[data-code=near]{color:#ffd17d}.o68 .o68slots span[data-code=full]{color:#ff9690}.o68 .o68yellow,.o68 .o68copy{width:100%;margin:6px 0;background:#fee500;color:#211b00;border:none;border-radius:9px;padding:13px;font-weight:700}.o68 .o68copy{background:#69d5ca;color:#122b35}.o68 button:disabled{opacity:.45;cursor:not-allowed}.o68 [hidden]{display:none!important}.o68 .o68guide{border-top:1px solid #dde5e9;text-align:center;margin-top:12px;padding-top:10px;font-weight:bold}.o68 .o68error{color:#ffd17d;min-height:1.4em}.o68 p{margin:8px 0}</style>
+ <section class="box o68"><div class=o68head><b>카카오톡 항차 공유</b><small>AI봇 승인 전 · 수동 발송</small></div>
+ <div class=o68head style="margin:12px 0"><button type=button data-o68-day="0" aria-pressed=true>금일 · 시야+항차</button><button type=button data-o68-day="1" aria-pressed=false>명일 · 예약 항차</button><button type=button data-o68-refresh>최신 자료 조회</button></div>
+ <small data-o68-source>전산 및 운항 자료 조회 중…</small><div class=o68slots data-o68-slots></div><p data-o68-scheduled></p>
+ <div class=o68meta><b>카카오톡 발송 문구</b><span>공유 창에서 받는 분을 선택하세요</span></div>
+ <div class=o68chat><div class=o68sender><span class=o68avatar>UDO</span>씨월드 우도잠수함</div><div class=o68bubble><div data-o68-text>자료 조회 중…</div><div class=o68guide data-o68-guide hidden>가이드 전용 페이지</div></div></div>
+ <div class=o68meta><span data-o68-count></span><span data-o68-date></span></div>
+ <button type=button class=o68yellow data-o68-kakao disabled>카카오톡 공유 창 열기</button>
+ <div class=o68actions><button type=button data-o68-native disabled>기기 공유 · 텍스트</button><button type=button data-o68-settings>카카오 공유 설정</button></div>
+ <button type=button class=o68copy data-o68-copy disabled>안내문 복사</button>
+ <small data-o68-note></small><p class=o68error role=status data-o68-status></p></section>`
+ const q=s=>root.querySelector(s)
+ const el=name=>q('[data-o68-'+name+']')
+ const status=(s='')=>el('status').textContent=s
+ const active=()=>!closed&&root.isConnected
+ function invalidate(msg){record=null;el('text').textContent=msg;el('guide').hidden=true;el('slots').replaceChildren();el('count').textContent='';el('source').textContent=msg;el('scheduled').textContent='';buttons()}
+ function buttons(){
+   const can=!!record?.ready&&typeof record.body==='string'&&!viewer&&!busy
+   el('copy').disabled=!can
+   el('native').disabled=!can||typeof navigator.share!=='function'
+   el('kakao').hidden=dayOffset===1
+   el('settings').hidden=dayOffset===1
+   el('kakao').disabled=!can||dayOffset===1||record.body.length>200||!window.Kakao?.isInitialized?.()
+   el('note').textContent=viewer?'조회 전용 계정':dayOffset===1?'명일은 링크 없는 텍스트 공유 또는 복사 후 카카오톡에서 붙여넣기. 자동 발송 아님.':'내용과 받는 대상을 확인한 뒤 발송해 주세요. 가이드 링크가 함께 공유됩니다.'
+ }
+ function paint(x){
+   record=x;lastPaint=Date.now()
+   el('date').textContent=x.day
+   el('source').textContent=(dayOffset?'명일':'금일')+' 전산 인원 '+(x.snapshot_ok?'저장 '+formatKST(x.snapshot_saved):'자료 없음·검증 필요')+(dayOffset?'':' · 공개 항차 및 시야 연동')
+   el('slots').replaceChildren()
+   for(const row of x.slots||[]){
+     if(!labels[row.state]||!/^\d\d:\d\d$/.test(row.time))continue
+     const e=document.createElement('span');e.dataset.code=row.state;e.textContent=row.time+' '+labels[row.state]
+     el('slots').append(e)
+   }
+   if(dayOffset){
+     const d=x.scheduled
+     el('scheduled').textContent=d?'16:50 자동 초안 저장 · '+formatKST(d.created)+(d.body!==x.body?' · 최신 자료와 달라 현재 초안을 확인하세요.':' · 발송 대기'):x.clock<'16:50'?'매일 16:50 자동 초안 작성 예정 · 지금도 최신 문구 확인 가능':'16:50 이후 자동 초안 대기 · 저장 자료 및 서버 일정 확인'
+   }else el('scheduled').textContent=x.sight?.saved?'운항부 시야 '+x.sight.saved+' 저장':'운항부 시야 입력 대기'
+   el('text').textContent=x.ready&&x.body?x.body:(x.reason||'안내문 생성 대기')
+   el('guide').hidden=dayOffset===1||!x.ready
+   el('count').textContent=x.ready&&x.body?x.body.length+'자'+(dayOffset?'':' / 200자'):''
+   buttons()
+ }
+ async function read(quiet=false){
+   const target=dayAt(dayOffset),id=++seq
+   busy=true;buttons()
+   if(!quiet){status('');el('source').textContent='최신 자료 조회 중…'}
+   try{
+     const {data,error}=await db.rpc('udo_share068',{target})
+     if(id!==seq||!active())return
+     if(error||!data||data.day!==target||dayAt(dayOffset)!==target||typeof data.ready!=='boolean'||!Array.isArray(data.slots))throw error||Error('날짜 또는 자료 검증 실패')
+     paint(data);status('')
+   }catch(e){if(id===seq&&active()){invalidate('조회 실패 · 전산 인원/068 SQL 확인');status(e?.message||'다시 조회해 주세요.')}}
+   finally{if(id===seq&&active()){busy=false;buttons()}}
+ }
+ function pick(i){dayOffset=i===1?1:0;for(const b of root.querySelectorAll('[data-o68-day]'))b.setAttribute('aria-pressed',String(+b.dataset.o68Day===dayOffset));invalidate('날짜별 자료 조회 중…');read()}
+ async function verified(){
+   if(!record?.ready||viewer||busy)return null
+   const before=record,offset=dayOffset,target=dayAt(offset)
+   try{
+     const {data,error}=await db.rpc('udo_share068',{target})
+     if(!active()||dayOffset!==offset)return null
+     if(error||!data||data.day!==target)throw error||Error('날짜 확인 필요')
+     if(!data.ready||before.body!==data.body||before.day!==data.day||before.snapshot_rev!==data.snapshot_rev){
+       paint(data);status('자료가 변경되었습니다. 최신 안내문을 확인한 후 다시 눌러 주세요.');return null
+     }
+     return data.body
+   }catch(e){status('최신 자료 확인 실패 · 다시 조회해 주세요.');return null}
+ }
+ // 공유 동작을 사용자의 클릭으로만 수행. 네이티브 공유/팝업은 사용자 활성화 필요.
+ // 확인 후 실제 클릭 시점의 사용자 제스처 유지: 최신 조회는 새 버튼을 눌러 수행.
+ function freshness(){
+   if(!record?.ready||busy||viewer||record.day!==dayAt(dayOffset)){status('최신 자료를 다시 조회해 주세요.');return false}
+   return true
+ }
+ // 조회가 오래된 경우 공유 전에 새로 조회하도록 차단한다.
+ function fresh(){if(!freshness())return false;if(Date.now()-lastPaint>45000){status('자료가 45초 이상 지났습니다. 최신 자료를 다시 조회해 주세요.');return false}return true}
+ el('copy').onclick=async()=>{if(!fresh())return;const body=await verified();if(!body)return;const text=body+(dayOffset?'':'\n\n[가이드 전용 페이지]\n'+guideURL);try{await navigator.clipboard.writeText(text);status('복사 완료 · 카카오톡에서 붙여넣어 주세요.')}catch{status('복사 권한이 없습니다. 안내문을 직접 선택해 복사해 주세요.')}}
+ el('native').onclick=async()=>{if(!fresh())return;try{await navigator.share({text:record.body+(dayOffset?'':'\n\n'+guideURL)});status('공유창에서 전송 여부를 확인해 주세요.')}catch(e){status(e.name==='AbortError'?'공유를 취소했습니다.':'기기 공유를 열 수 없습니다. 안내문 복사를 사용하세요.')}}
+ el('kakao').onclick=async()=>{if(!fresh()||dayOffset||!window.Kakao?.isInitialized?.())return;try{await window.Kakao.Share.sendDefault({objectType:'text',text:record.body,buttonTitle:'가이드 전용 페이지',link:{webUrl:guideURL,mobileWebUrl:guideURL}});status('카카오톡에서 받는 분과 실제 발송 결과를 확인하세요.')}catch{status('공유창 연결 실패 · 카카오 설정 또는 팝업을 확인하세요.')}}
+ el('settings').onclick=openSettings;el('refresh').onclick=()=>read()
+ root.querySelectorAll('[data-o68-day]').forEach(b=>b.onclick=()=>pick(+b.dataset.o68Day))
+ root.addEventListener('pick',e=>{pick(e.detail===1?1:0);root.scrollIntoView({behavior:'smooth'})})
+ read();const timer=setInterval(()=>{if(!active()){closed=true;clearInterval(timer);return}if(!document.hidden)read(true)},15000)
+ return {pick,read}
+}

@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>우도잠수함 · 예약실</title><link rel=stylesheet href="style.css?v=0101"><style>body{overflow:auto!important;height:auto!important}main{max-width:1120px;margin:auto;padding:18px}a{color:inherit}h1{font-size:clamp(22px,4vw,32px)}</style><main><small>JEJU SEAWORLD　/　RESERVATIONS</small><h1>예약실 · 가이드 안내</h1><p><a href="./dashboard.html">통합 대시보드</a>　<button id=bye>로그아웃</button></p><div id=office>직원 권한 확인 중…</div></main><script type=module>
 import {db,profile} from './auth.js'
-import {office} from './office056.js?v=057'
+import {office} from './office056.js?v=068'
 const root=document.querySelector('#office')
 document.querySelector('#bye').onclick=async()=>{await db.auth.signOut();location.replace('index.html')}
 try{const p=await profile();if(!p){root.innerHTML='<a href="./index.html">직원 로그인 후 대시보드에서 예약실 전용 페이지를 열어 주세요.</a>'}else await office(root,db,p.role==='viewer')}catch(e){root.textContent='접속 확인 필요 · '+e.message}
