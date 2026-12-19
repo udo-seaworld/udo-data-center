@@ -7,13 +7,13 @@ import {renderBuilder} from "./page-builder.js?v=091";
 import {db,profile} from './auth.js';
 const $=s=>document.querySelector(s);const customer=['인지 경로','전광판 QR 유입','고객 리뷰 관리','갤러리 관리','희망 항차 선호도','고객불만','QR 유입 및 탑승 전환']
 const pages={
- office:['예약실 전용 페이지','ai승인전/수동 항차 공유','전산 인원 확인','실시간 운항 현황','시야 기록','운항부 입력',...customer,'고객 콘텐츠','통계 및 보고서','개발요청'],
+ office:['예약실 전용 페이지','ai승인전/수동 항차 공유','태블릿 FAQ','전산 인원 확인','실시간 운항 현황','시야 기록','운항부 입력',...customer,'고객 콘텐츠','통계 및 보고서','개발요청'],
  crew:['운항부 전용 페이지','시야 기록','운항부 입력','개발요청'],
  sales:['영업부 전용 페이지','희망 항차 선호도','인지 경로','전광판 QR 유입','고객불만','고객 리뷰 관리','고객 콘텐츠','제주관광데이터','통계 및 보고서','개발요청'],
- ticket:['매표실 전용 페이지','바코드 인증','전산 인원 확인','실시간 운항 현황']
+ ticket:['매표실 전용 페이지','바코드 인증','전산 인원 확인','실시간 운항 현황','태블릿 FAQ']
 }
 const keyB=new URLSearchParams(location.search).get('dept'),dept=Object.hasOwn(pages,keyB)?keyB:''
-const menus=dept?[...pages[dept].slice(1),'통합 대시보드로']:['통합 대시보드','전용 페이지','　예약실 전용 페이지','　운항부 전용 페이지','　영업부 전용 페이지','　발권 고객 안내 열기','　매표실 전용 페이지','　개발요청','발권 고객 안내','운영 기록','　일일 운영 기록','　이용객 및 예약 경로 기록','　기상 및 해상 환경','　전산 인원 확인','　실시간 운항 현황','　시야 기록','　운항부 입력','디지털 유입','　디지털 유입 분석','고객 데이터 및 의견 수집',...customer.map(x=>'　'+x),'고객 콘텐츠','제주관광데이터','통계 및 보고서']
+const menus=dept?[...pages[dept].slice(1),'통합 대시보드로']:['통합 대시보드','전용 페이지','　예약실 전용 페이지','　운항부 전용 페이지','　영업부 전용 페이지','　발권 고객 안내 열기','　태블릿 FAQ','　매표실 전용 페이지','　개발요청','발권 고객 안내','운영 기록','　일일 운영 기록','　이용객 및 예약 경로 기록','　기상 및 해상 환경','　전산 인원 확인','　실시간 운항 현황','　시야 기록','　운항부 입력','디지털 유입','　디지털 유입 분석','고객 데이터 및 의견 수집',...customer.map(x=>'　'+x),'고객 콘텐츠','제주관광데이터','통계 및 보고서']
 let private631=false,uid631=null,ownerB=false
 let viewer037=false;const navButtons=new Map(), navGroups=[];
 function openGroup(group){for(const g of navGroups){const open=g===group;g.body.hidden=!open;g.button.setAttribute('aria-expanded',String(open));}}
@@ -32,6 +32,17 @@ closeWeather?.(); closeWeather=null;
 markActive(name);$('#detail').replaceChildren();$('#heading').textContent=name.trim();$('#tiles').replaceChildren();const isGuide=name.trim()==='ai승인전/수동 항차 공유';
 $('#subtitle').textContent=isGuide?'가이드 안내 · 카카오톡 문구 작성 및 복사':'수중 관측 · 해상 예보 · 제주 관광데이터';
 if(dept)$('#subtitle').textContent=pages[dept][0]
+if(name==='태블릿 FAQ'){
+ $('#subtitle').textContent='고객용 다국어 질문·답변 · 태블릿 전용 화면';
+ const panel=$('#detail'),toolbar=document.createElement('div');
+ toolbar.style.cssText='display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px';
+ const a=document.createElement('a');a.href='faq.html?kiosk=1';a.target='_blank';a.rel='noopener';a.textContent='태블릿용 FAQ 새 창에서 열기 ↗';
+ a.style.cssText='display:inline-block;padding:12px 16px;border-radius:10px;background:#12717b;color:#fff;font-weight:700;text-decoration:none';
+ const note=document.createElement('span');note.textContent='태블릿 전용 주소는 로그인 없이 열립니다. 90초 동안 조작이 없으면 초기 화면으로 복귀합니다.';
+ toolbar.append(a,note);
+ const frame=document.createElement('iframe');frame.src='faq.html';frame.title='고객용 다국어 FAQ 미리보기';frame.style.cssText='width:100%;height:80vh;border:0;border-radius:12px;background:#eef6f8;display:block';
+ panel.append(toolbar,frame);return;
+}
 if(name==='전산 인원 확인'){const h=document.createElement('div');$('#detail').append(h);$('#subtitle').textContent='개인 전용 · 예약 기준';import('./counts063.js?v=631').then(m=>m.mount(h,db));return}
 if(name==='실시간 운항 현황'){const h=document.createElement('div');$('#detail').append(h);import('./board065.js').then(m=>m.board(h,db));return}
 if(name==='전광판 QR 유입'){panel64($('#detail'));return}

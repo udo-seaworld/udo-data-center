@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#082d43">
+<title>우도잠수함 | 자주 묻는 질문</title>
+<style>
+:root{color-scheme:light;--navy:#082e44;--navy2:#15596d;--ink:#183a4b;--muted:#567482;--mint:#bceee1;--line:#cddfe5;--bg:#eef6f8;--white:#fff;font:17px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Noto Sans KR","Malgun Gothic",sans-serif}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:var(--bg)}button,input{font:inherit}button{cursor:pointer;touch-action:manipulation}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #168ba4;outline-offset:3px}header{background:linear-gradient(125deg,#082e44,#10566a);color:white;padding:20px clamp(16px,4vw,54px) 28px}header .inner,main{max-width:1150px;margin:0 auto}.brand{font-size:13px;font-weight:750;letter-spacing:.12em;color:var(--mint);margin-bottom:12px}.headrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}h1{font-size:clamp(29px,5vw,44px);line-height:1.16;letter-spacing:-.04em;margin:0 0 10px}header p{margin:0;color:#d9eff2;font-size:16px}.langs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-width:100%;width:440px}.lang{min-height:48px;padding:8px 10px;border:1px solid #6c9aa8;background:#123d51;color:white;border-radius:9px;font-weight:650;font-size:15px}.lang[aria-pressed=true]{background:var(--mint);color:var(--navy);border-color:var(--mint)}main{padding:24px clamp(12px,3vw,30px) 35px}.search-label{display:block;font-weight:750;font-size:16px;margin-bottom:8px}.searchbar{display:flex;gap:8px}.searchwrap{position:relative;flex:1;min-width:0}.searchwrap:before{content:"";position:absolute;left:17px;top:19px;width:13px;height:13px;border:2px solid #53717e;border-radius:50%;pointer-events:none}.searchwrap:after{content:"";position:absolute;left:31px;top:34px;background:#53717e;width:8px;height:2px;transform:rotate(45deg);pointer-events:none}.searchbar input{width:100%;min-height:56px;padding:10px 14px 10px 48px;background:white;color:var(--ink);border:1px solid #a6c4cd;border-radius:12px}.clear{border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:700;min-width:76px;border-radius:12px;padding:10px}.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 22px}.quick button{background:white;border:1px solid var(--line);border-radius:12px;text-align:left;padding:13px 14px;min-height:69px;font-weight:700;line-height:1.35;color:var(--navy);display:flex;align-items:center;gap:10px}.quick button:before{content:"↗";color:#187981;font-size:22px;font-weight:700}.controls{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px;position:sticky;top:0;background:var(--bg);z-index:3}.cat{border:1px solid #bed3da;background:white;border-radius:9px;color:var(--ink);min-height:47px;padding:9px 14px;font-weight:650;font-size:16px}.cat[aria-pressed=true]{background:var(--navy);color:white;border-color:var(--navy)}.listhead{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:11px 0;color:var(--muted);font-size:15px}.listhead button,.bottom button{background:none;border:1px solid var(--line);color:var(--ink);min-height:43px;font-size:15px;padding:7px 12px;border-radius:8px}.items{display:grid;gap:9px}.items details{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden;scroll-margin-top:100px}.items details[open]{border-color:#68aab2}.items summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:25px minmax(0,1fr) 25px;align-items:center;gap:12px;padding:16px 17px;font-weight:720;min-height:62px;line-height:1.4;font-size:18px}.items summary::-webkit-details-marker{display:none}.qmark{font-size:15px;border-radius:8px;background:#e4f3f3;color:#15666d;width:26px;height:27px;display:grid;place-items:center;font-weight:800}.chev:after{content:"+";display:block;text-align:center;font-size:24px;line-height:1;color:#227989;font-weight:400}.items details[open] .chev:after{content:"−"}.answer{margin:0;padding:3px 19px 19px 55px;color:#214b5d;font-size:18px;line-height:1.65;overflow-wrap:anywhere;white-space:pre-line}.empty{background:white;border:1px solid var(--line);border-radius:12px;padding:22px;text-align:center}.bottom{margin-top:26px;border-top:1px solid var(--line);padding-top:17px;display:flex;gap:15px;justify-content:space-between;align-items:center;flex-wrap:wrap}.bottom p{font-size:15px;color:var(--muted);margin:0}.bottom a{color:#126d80;font-weight:700;text-decoration:none}.bottom button{background:white}.hidden,[hidden]{display:none!important}.count{font-variant-numeric:tabular-nums}.tip{color:#627c87;font-size:13px;margin:0 0 12px}
+@media(max-width:730px){.headrow{display:block}.langs{width:100%;margin-top:18px}header{padding:18px 15px 23px}.quick{grid-template-columns:1fr;gap:7px}.quick button{min-height:51px}.controls{gap:6px}.cat{font-size:14px;min-height:43px;padding:8px 10px}.items summary{padding:14px 12px;gap:8px;font-size:17px}.answer{padding:3px 15px 17px 46px;font-size:17px}.searchbar input{font-size:16px}.brand{margin-bottom:7px}.items details{scroll-margin-top:112px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}} 
+</style>
+</head>
+<body>
+<header><div class="inner"><div class="brand">UDO SUBMARINE · JEJU SEAWORLD</div><div class="headrow"><div><h1 id="title">자주 묻는 질문</h1><p id="intro">질문을 선택하면 이용 안내를 확인할 수 있습니다.</p></div><div class="langs" id="langs" aria-label="Language"><button class="lang" data-language="ko" lang="ko">한국어</button><button class="lang" data-language="zh" lang="zh-Hans">简体中文</button><button class="lang" data-language="ja" lang="ja">日本語</button><button class="lang" data-language="en" lang="en">English</button></div></div></div></header>
+<main>
+<label for="query" class="search-label" id="searchlabel">질문 검색</label>
+<div class="searchbar"><div class="searchwrap"><input id="query" type="search" autocomplete="off" placeholder="예약, 화장실, 우도행…" enterkeyhint="search"></div><button type="button" class="clear" id="clear">초기화</button></div>
+<div class="quick" id="quick" aria-label="주요 질문"></div>
+<nav class="controls" id="categories" aria-label="질문 분류"></nav>
+<div class="listhead"><span class="count" id="count" aria-live="polite"></span><button type="button" id="collapse">답변 모두 접기</button></div>
+<section class="items" id="items" aria-label="자주 묻는 질문"></section>
+<div id="empty" class="empty" hidden></div>
+<noscript><p>JavaScript를 활성화해 주세요. / Please enable JavaScript.</p></noscript>
+<div class="bottom"><p><span id="help">추가 문의는 우도잠수함 매표실로 문의해 주세요.</span> <a href="tel:0647842333">064-784-2333</a></p><button type="button" id="top">맨 위로</button></div>
+</main>
+<script src="faq-data.js?v=1"></script>
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+const ui={
+ko:{title:'자주 묻는 질문',intro:'질문을 선택하면 이용 안내를 확인할 수 있습니다.',search:'질문 검색',place:'예약, 화장실, 우도행…',clear:'초기화',collapse:'답변 모두 접기',top:'맨 위로',help:'추가 문의는 우도잠수함 매표실 또는 예약실로 문의해 주세요.',count:n=>n+'개 질문',empty:'검색 결과가 없습니다. 다른 단어를 검색하거나 전체 질문을 확인해 주세요.',quick:'주요 질문',categories:'질문 분류',all:'전체',booking:'예약 · 변경',fare:'요금',boarding:'발권 · 탑승',experience:'잠수함 관람',udo:'우도 · 도항선',facility:'시설 · 주차'},
+zh:{title:'常见问题',intro:'点击问题，查看乘坐及旅游指南。',search:'搜索问题',place:'预约、洗手间、牛岛渡轮…',clear:'清除',collapse:'收起全部回答',top:'返回顶部',help:'如有其他问题，请咨询牛岛潜水艇售票处或预约处。',count:n=>n+' 个问题',empty:'未找到相关问题。请尝试其他关键词或查看全部问题。',quick:'热门问题',categories:'问题分类',all:'全部',booking:'预约与变更',fare:'票价',boarding:'取票与登船',experience:'潜水艇体验',udo:'牛岛与渡轮',facility:'设施与停车'},
+ja:{title:'よくある質問',intro:'質問をタップすると、利用案内をご確認いただけます。',search:'質問を検索',place:'予約、トイレ、牛島行き…',clear:'クリア',collapse:'すべて閉じる',top:'ページの先頭へ',help:'ご不明点は牛島潜水艦の窓口または予約窓口へお問い合わせください。',count:n=>n+'件の質問',empty:'該当する質問がありません。別のキーワードで検索するか、すべての質問をご確認ください。',quick:'主な質問',categories:'質問の分類',all:'すべて',booking:'予約・変更',fare:'料金',boarding:'発券・乗船',experience:'潜水艦体験',udo:'牛島・フェリー',facility:'施設・駐車場'},
+en:{title:'Frequently asked questions',intro:'Tap a question for information about your visit.',search:'Search questions',place:'Booking, restrooms, Udo ferry…',clear:'Clear',collapse:'Close all answers',top:'Back to top',help:'For further assistance, ask the Udo Submarine ticket or reservation office.',count:n=>n+' questions',empty:'No matching questions. Try a different keyword or browse all questions.',quick:'Popular questions',categories:'Question categories',all:'All',booking:'Booking & changes',fare:'Fares',boarding:'Tickets & boarding',experience:'Submarine experience',udo:'Udo Island & ferry',facility:'Facilities & parking'}
+};
+const categories=['all','booking','fare','boarding','experience','udo','facility'],idx={ko:2,zh:3,ja:4,en:5};const domLang={ko:'ko',zh:'zh-Hans',ja:'ja',en:'en'};
+const data=window.UDO_FAQ||[];
+const params=new URLSearchParams(location.search);const initial=Object.hasOwn(ui,params.get('lang'))?params.get('lang'):'ko';let lang=initial,category='all',timer=null;
+const kiosk=params.get('kiosk')==='1';
+const normalize=x=>x.normalize('NFKC').toLowerCase().trim().replace(/\s+/g,'');
+function make(tag,cls,txt){const el=document.createElement(tag);if(cls)el.className=cls;if(txt!=null)el.textContent=txt;return el}
+function record(row){return row[idx[lang]]}
+function labels(){
+ const t=ui[lang];document.documentElement.lang=domLang[lang];document.title='UDO SUBMARINE | '+t.title;
+ ['title','intro','clear','collapse','top','help'].forEach(k=>$('#'+k).textContent=t[k]);
+ $('#searchlabel').textContent=t.search;$('#query').placeholder=t.place;
+ $('#quick').setAttribute('aria-label',t.quick);$('#categories').setAttribute('aria-label',t.categories);$('#items').setAttribute('aria-label',t.title);
+ for(const b of document.querySelectorAll('.lang'))b.setAttribute('aria-pressed',String(b.dataset.language===lang));
+ const cat=$('#categories');cat.replaceChildren();
+ categories.forEach(c=>{const b=make('button','cat',t[c]);b.type='button';b.setAttribute('aria-pressed',String(c===category));b.dataset.category=c;b.onclick=()=>{category=c;for(const b of cat.children)b.setAttribute('aria-pressed',String(b.dataset.category===category));render()};cat.append(b)});
+ const q=$('#quick');q.replaceChildren();
+ ['island','arrive','ferrycounter'].forEach(id=>{const item=data.find(r=>r[0]===id);if(!item)return;const b=make('button','',record(item)[0]);b.type='button';b.onclick=()=>{category='all';$('#query').value='';labels();render();const target=document.getElementById('faq-'+id);if(target){target.open=true;target.scrollIntoView({block:'start',behavior:'smooth'});target.querySelector('summary').focus({preventScroll:true})}};q.append(b)});
+}
+function render(){
+ const term=normalize($('#query').value),t=ui[lang];
+ const rows=data.filter(row=>(category==='all'||row[1]===category)&&(!term||normalize(record(row).join(' ')).includes(term)));
+ const target=$('#items');target.replaceChildren();$('#count').textContent=t.count(rows.length);
+ $('#empty').hidden=rows.length!==0;$('#empty').textContent=data.length?t.empty:'FAQ data unavailable.';
+ $('#collapse').disabled=!rows.length;
+ for(const item of rows){const [q,a]=record(item);const d=make('details');d.id='faq-'+item[0];const s=make('summary');const mark=make('span','qmark','Q');mark.setAttribute('aria-hidden','true');const chev=make('span','chev');chev.setAttribute('aria-hidden','true');s.append(mark,make('span','question',q),chev);d.append(s,make('div','answer',a));target.append(d);}
+}
+function reset(){lang=initial;category='all';$('#query').value='';labels();render();window.scrollTo({top:0,behavior:'auto'})}
+$('#langs').addEventListener('click',e=>{const b=e.target.closest('button[data-language]');if(!b)return;lang=b.dataset.language;category='all';$('#query').value='';labels();render();});
+$('#query').addEventListener('input',render);
+$('#clear').onclick=()=>{$('#query').value='';category='all';labels();render();$('#query').focus()};
+$('#collapse').onclick=()=>document.querySelectorAll('#items details[open]').forEach(d=>d.open=false);
+$('#top').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+if(kiosk){const restart=()=>{clearTimeout(timer);timer=setTimeout(reset,90000)};for(const event of ['pointerdown','keydown','input','touchstart','scroll'])window.addEventListener(event,restart,{passive:true});restart();}
+labels();render();
+})();
+</script>
+</body>
+</html>
