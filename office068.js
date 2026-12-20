@@ -1,5 +1,5 @@
 const labels={open:'예약 가능',recruit:'모객 중',near:'마감 임박',full:'예약 마감',unknown:'예약 확인 중'}
-// UDO 068.2
+// UDO 068.4 — dashboard share text only
 const arrivalURL='https://udo-seaworld.github.io/udo-data-center/arrival-map.html'
 const guideURL='https://udo-seaworld.github.io/udo-data-center/guide.html?tab=service'
 const dayAt=(offset=0)=>new Date(Date.now()+32400000+offset*86400000).toISOString().slice(0,10)
@@ -12,7 +12,7 @@ export function office068(root,db,viewer=false){
  function composed(body=record?.body,mode=dayOffset){
    if(typeof body!=='string')return ''
    const d=defaults[mode],p=phrases[mode]
-   let core=body.trim()
+   let core=body.split(/\r?\n/).filter(line=>line.trim()!=='오전 중 추가 예약 없을 경우 미운항될 수 있습니다.').join('\n').trim()
    if(d.hello&&core.startsWith(d.hello+'\n\n'))core=core.slice(d.hello.length).trim()
    if(d.bye&&core.endsWith('\n\n'+d.bye))core=core.slice(0,-d.bye.length).trim()
    return [p.hello.trim(),core,p.extra.trim(),p.bye.trim()].filter(Boolean).join('\n\n')
