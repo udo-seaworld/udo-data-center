@@ -56,7 +56,7 @@ if(['시야 기록','운항부 입력'].includes(name.trim())){
 if(name.trim()==='QR 유입 및 탑승 전환'){
  $('#subtitle').textContent='한국 시간 · 날짜별 브라우저 기준 · 고객 자가 응답';
  const host=document.createElement('div');$('#detail').append(host);
- import('./flow055.js?v=055').then(m=>m.flow(host,db)).catch(()=>host.textContent='flow055.js 파일을 확인하세요.');return}
+ import('./flow055.js?v=070').then(m=>m.flow(host,db)).catch(()=>host.textContent='flow055.js 파일을 확인하세요.');return}
 if(name.trim()==='고객불만'){const h=document.createElement('div');document.querySelector('#detail').append(h);document.querySelector('#subtitle').textContent='직원 전용 · 불만 및 개선 요청';import('./desk043.js?v=045').then(m=>m.complaints(h,db));return}
 if(name==='발권 고객 안내'){const h=document.createElement('div');document.querySelector('#detail').append(h);document.querySelector('#subtitle').textContent='매표실 · 운항 신호와 고객 응답';import('./desk043.js?v=045').then(m=>m.desk(h,db)).catch(()=>h.textContent='고객 관리 파일을 확인하세요.');return}
 if(name==='스캐너 점검'){
@@ -83,7 +83,7 @@ if(['모바일 해저 탐험증','희망 항차 선호도'].includes(name.trim()
 if(name==='예약실 전용 페이지'||name==='통계 및 보고서'||isGuide){
  const reports=name==='통계 및 보고서';const h=document.createElement('div');$('#detail').append(h)
  $('#subtitle').textContent=reports?'운항 · 리뷰 · 기상 · 고객 유입 / 한국 시간 기준':'초안 자동 작성 · 직원 확인 후 카카오톡 공유'
- const mod=reports?import('./reports059b.js'):import('./office056.js?v=0683')
+ const mod=reports?import('./reports059b.js'):import('./office056.js?v=20261223share2')
  mod.then(m=>{if(h.isConnected)return (reports?m.reports:m.office)(h,db,viewer037||dept==="sales")}).catch(e=>h.textContent='화면 로딩 실패 · '+e.message);return}
 if(['갤러리 관리','고객 리뷰 관리'].includes(name.trim())&&!(name.trim()==='고객 리뷰 관리'&&viewer037)){const host=document.createElement('div');$('#detail').append(host);import('./content059b.js').then(m=>{if(host.isConnected)m.mount(host,db,name.trim()==='갤러리 관리'?'gallery':'review')}).catch(()=>host.textContent='목록을 불러오지 못했습니다. 다시 접속해 주세요.');return;}
 if(['고객 리뷰 관리' ,'콘텐츠 제작 현황'].includes(name.trim())){feedPage($('#detail'),name.trim());return;}if(name==='통합 대시보드'){const detail=$("#detail");renderHome(detail,show);const home=detail.querySelector("#seaHome");import("./weather-home.js?v=010254").then(m=>{if(home.isConnected)closeWeather=m.start(home,db,show)}).catch(()=>{home.textContent="관측 요약을 열 수 없습니다."});return;}if(['고객 리뷰 관리','콘텐츠 제작 현황','통계 및 보고서','이용객 및 예약 경로 기록'].includes(name)){renderExtra($('#detail'),name).catch(e=>$('#detail').textContent=e.message);return;}if(name.trim()==='기상 및 해상 환경'){
@@ -109,25 +109,50 @@ $('#menu').onclick=()=>$('#nav').classList.toggle('closed');$('#theme').onclick=
 
 function panel60(h){
  const now=new Date(Date.now()+32400000).toISOString().slice(0,10)
- h.innerHTML='<section class=box><h3>우도잠수함을 알게 된 경로</h3><input type=date aria-label="시작일"> ~ <input type=date aria-label="종료일"><button>조회</button><p>발권 후 대기 중 선택 응답 · 브라우저별 하루 1회 기준 · 예약 및 탑승 인원과 별도</p><div></div></section>'
+ h.innerHTML='<section class=box><h3>우도잠수함을 알게 된 경로</h3><input type=date aria-label="시작일"> ~ <input type=date aria-label="종료일"><button>조회</button><p>발권 후 대기 중 선택 응답 · 브라우저별 하루 1회 기준 · 실제 구매처·예약 및 탑승 인원과 별도</p><div aria-live="polite"></div></section>'
  const [f,t]=h.querySelectorAll('input'),out=h.querySelector('div'),btn=h.querySelector('button')
  f.value=now.slice(0,8)+'01';t.value=now
+ const groups=[
+  ['온라인 예약·구매 사이트',{official:'공식 홈페이지',naver_booking:'네이버 예약',coupang:'쿠팡','11st':'11번가',yanolja:'야놀자',tourpass:'투어패스',tamnao:'탐나오',ls:'엘에스(LS)',vpass:'브이패스',tripcom:'트립닷컴',online_other:'기타 온라인 예약처'}],
+  ['인터넷·SNS 검색',{naver_search:'네이버 검색',naver_cafe:'네이버 카페',google:'구글',sns:'인스타그램·SNS',search_other:'기타 인터넷·SNS'}],
+  ['렌터카',{car:'렌터카'}],['숙소',{stay:'숙소'}],['현장에서',{onsite:'현장'}],['지인 추천',{referral:'지인 추천'}],['기타',{other:'기타'}]
+ ]
  btn.onclick=async()=>{
  btn.disabled=true;out.textContent='조회 중…'
  try{
  if(!f.value||!t.value||t.value<f.value||t.valueAsNumber-f.valueAsNumber>365*86400000){out.textContent='시작일부터 최대 366일까지 선택해 주세요.';return}
- const {data,error}=await db.rpc('udo_source_stats060',{first_day:f.value,last_day:t.value})
- if(error||!Array.isArray(data))throw Error()
+ const params={first_day:f.value,last_day:t.value}
+ const [prev,next]=await Promise.allSettled([db.rpc('udo_source_stats060',params),db.rpc('udo_engagement_stats070',params)])
+ const read=r=>r.status==='fulfilled'&&!r.value.error&&Array.isArray(r.value.data)?r.value.data:null
+ const old=read(prev),newRows=read(next),data=newRows?.filter(r=>r.kind==='source')
  out.replaceChildren()
- const sum=data.reduce((a,r)=>a+Number(r.n),0)
- function row(tag,s){let x=document.createElement(tag);x.textContent=s;out.append(x)}
- row('h3','총 '+sum+'건')
- for(const [k,label] of Object.entries({naver:'네이버',site:'다른 사이트',cafe:'네이버 카페',car:'렌터카 회사',stay:'숙박업체',google:'구글',onsite:'현장'})){
- const list=data.filter(r=>r.channel===k),n=list.reduce((a,r)=>a+Number(r.n),0)
- row('p',label+'　'+n+'건 · '+(sum?100*n/sum:0).toFixed(1)+'%')
- if(k==='onsite'||k==='cafe')for(const r of list)row('div','　↳ '+(k==='cafe'?(r.detail||'이름 미입력'):({desk:'매표소',banner:'배너',other:'기타'})[r.detail])+'　'+r.n+'건')
+ function row(tag,s){let x=document.createElement(tag);x.textContent=s;out.append(x);return x}
+ const sum=list=>(list||[]).reduce((a,r)=>a+Number(r.n||0),0)
+ if(old===null&&data==null){row('p','집계 조회 실패 · 직원 권한과 SQL 설치 상태를 확인해 주세요.');return}
+ const total=sum(old)+sum(data),pct=n=>total?(100*n/total).toFixed(1)+'%':'—'
+ row('h3','총 '+total.toLocaleString()+'건'+(old===null||data==null?' (일부 자료)':''))
+ if(data==null)row('p','신규 응답 조회 불가 · 070 SQL 설치 상태를 확인해 주세요.')
+ else{
+ row('h3','신규 응답 · '+sum(data).toLocaleString()+'건')
+ const counts=k=>sum(data.filter(r=>r.detail===k))
+ for(const [group,items] of groups){
+ const n=Object.keys(items).reduce((v,k)=>v+counts(k),0)
+ const title=row('p',group+'　'+n.toLocaleString()+'건 · '+pct(n));title.style.fontWeight='700'
+ if(Object.keys(items).length>1){const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent='상세 보기';details.append(summary)
+ for(const [k,label] of Object.entries(items)){const d=document.createElement('div');d.textContent=label+'　'+counts(k).toLocaleString()+'건';d.style.cssText='padding:6px 14px;border-bottom:1px solid #7893a633';details.append(d)}out.append(details)}
  }
- }catch{out.textContent='집계를 불러오지 못했습니다. 직원 권한과 060 설치 상태를 확인해 주세요.'}finally{btn.disabled=false}}
+ }
+ if(old===null)row('p','기존 060 응답 조회 불가 · 기존 집계 권한을 확인해 주세요.')
+ else{
+ row('h3','기존 응답(변경 전) · '+sum(old).toLocaleString()+'건')
+ for(const [k,label] of Object.entries({naver:'네이버',site:'다른 사이트',cafe:'네이버 카페',car:'렌터카 회사',stay:'숙박업체',google:'구글',onsite:'현장'})){
+ const list=old.filter(r=>r.channel===k),n=sum(list)
+ row('p',label+'　'+n.toLocaleString()+'건 · '+pct(n))
+ if(k==='onsite'||k==='cafe')for(const r of list)row('div','　↳ '+(k==='cafe'?(r.detail||'이름 미입력'):(({desk:'매표소',banner:'배너',other:'기타'})[r.detail]||'기타'))+'　'+r.n+'건')
+ }
+ }
+ row('small','비율은 조회된 기존·신규 응답 합계 기준입니다. 신규 항목은 패치 적용 이후부터 집계됩니다.')
+ }catch{out.textContent='집계를 불러오지 못했습니다. 직원 권한과 SQL 설치 상태를 확인해 주세요.'}finally{btn.disabled=false}}
  btn.click()
 }
 
