@@ -1,5 +1,19 @@
 const labels={open:'예약 가능',recruit:'모객 중',near:'마감 임박',full:'예약 마감',unknown:'예약 확인 중'}
-// UDO 068.4 — dashboard share text only
+// UDO 068.4 — dashboard share text only; 2026-12-23 pre-observation manual share.
+// Only the verified current public board may supply pre-observation departure times.
+const validSlotTime=t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t)
+function pendingSightDraft(data,board,target){
+ if(data?.day!==target||data.ready!==false||!/^운항부 시야 입력 대기[.\s]*$/.test(String(data.reason||'').trim()))return data
+ if(board?.day!==target||Number(board.notice)!==0||!Array.isArray(board.slots))return data
+ const rows=board.slots.filter(x=>x&&validSlotTime(x.time)&&Object.hasOwn(labels,x.state)).sort((a,b)=>a.time.localeCompare(b.time))
+ const groups=['open','recruit','near'].map(state=>[state,[...new Set(rows.filter(x=>x.state===state).map(x=>x.time))]]).filter(([,times])=>times.length)
+ // Do not announce a bookable slot when only closed/unknown slots are published.
+ if(!groups.length)return data
+ const lines=groups.map(([state,times])=>labels[state]+' '+times.join(' / '))
+ const date=Number(target.slice(5,7))+'월 '+Number(target.slice(8,10))+'일'
+ const body=[date+' 금일 예약 가능 시간',...lines,...(groups.some(([state])=>state==='recruit')?['모객 중 항차는 추가 예약 상황에 따라 미운항될 수 있습니다.']:[]),'수중 시야 확인 중입니다. 관측 결과는 가이드에서 확인해 주세요.'].join('\n')
+ return {...data,ready:true,body,slots:rows,preObservation:true}
+}
 const arrivalURL='https://udo-seaworld.github.io/udo-data-center/arrival-map.html'
 const guideURL='https://udo-seaworld.github.io/udo-data-center/guide.html?tab=service'
 const dayAt=(offset=0)=>new Date(Date.now()+32400000+offset*86400000).toISOString().slice(0,10)
@@ -21,7 +35,7 @@ export function office068(root,db,viewer=false){
  <section class="box o68"><div class=o68head><b>카카오톡 항차 공유</b><small>AI봇 승인 전 · 수동 발송</small></div>
  <div class=o68grid><div class=o68left>
  <div class=o68section><h3>안내 대상</h3>
- <div class=o68head><button type=button data-o68-day="0" aria-pressed=true>금일 · 시야+항차</button><button type=button data-o68-day="1" aria-pressed=false>명일 · 예약 항차</button><button type=button data-o68-refresh>최신 자료 조회</button></div></div>
+ <div class=o68head><button type=button data-o68-day="0" aria-pressed=true>금일 · 예약 및 시야</button><button type=button data-o68-day="1" aria-pressed=false>명일 · 예약 항차</button><button type=button data-o68-refresh>최신 자료 조회</button></div></div>
  <div class=o68section><h3>전산 인원 및 공개 항차</h3><small data-o68-source>전산 및 운항 자료 조회 중…</small><div class=o68slots data-o68-slots></div><p data-o68-scheduled></p>
  <button type=button data-o68-settings>카카오 공유 설정</button><div class=o68edit data-o68-kakao-config hidden><small>기존 연결은 유지됩니다. JavaScript 키만 입력하세요. Admin 키나 앱 시크릿은 사용하지 않습니다.</small><label>카카오 JavaScript 키<input type="password" data-o68-key autocomplete="off" maxlength="32" style="display:block;width:100%;padding:9px;border-radius:8px;box-sizing:border-box"></label><div class=o68head><button type=button data-o68-connect>설정 저장 및 연결</button><button type=button data-o68-clear>설정 지우기</button></div><small data-o68-connection role=status></small></div><small data-o68-note></small></div>
  <div class="o68section o68edit"><h3>안내 멘트 편집</h3><label>인사말<textarea data-o68-hello maxlength="100" rows="1" placeholder="생략 가능"></textarea></label><label>추가 전달사항<textarea data-o68-extra-text maxlength="160" rows="2" placeholder="추가 안내가 있을 때만 입력"></textarea></label><label>마무리 멘트<textarea data-o68-bye maxlength="100" rows="1"></textarea></label><button type="button" data-o68-reset>기본 문구 복원</button><small>이 기기에 자동 저장 · 항차와 시야는 자동 연동</small></div>
@@ -62,6 +76,14 @@ export function office068(root,db,viewer=false){
    el('kakao').disabled=!can||composed().length>200||requiresReload||!window.Kakao?.isInitialized?.()
    el('note').textContent=viewer?'조회 전용 계정':dayOffset===1?'명일 카카오톡 공유에는 고객용 매표소·승선신고서 안내맵이 포함됩니다. 텍스트 공유·복사는 링크 없이 유지됩니다.':'내용과 받는 대상을 확인한 뒤 발송해 주세요. 가이드 링크가 함께 공유됩니다.'
  }
+ async function readShare(target,offset){
+   const {data,error}=await db.rpc('udo_share068',{target})
+   if(error||!data||data.day!==target||typeof data.ready!=='boolean'||!Array.isArray(data.slots))throw error||Error('날짜 또는 자료 검증 실패')
+   if(offset!==0||data.ready||!/^운항부 시야 입력 대기[.\s]*$/.test(String(data.reason||'').trim()))return data
+   const {data:board,error:boardError}=await db.rpc('udo_guide_board068')
+   if(boardError)return data
+   return pendingSightDraft(data,board,target)
+ }
  function paint(x){
    record=x;lastPaint=Date.now()
    el('date').textContent=x.day
@@ -75,10 +97,10 @@ export function office068(root,db,viewer=false){
    if(dayOffset){
      const d=x.scheduled
      el('scheduled').textContent=d?'16:50 자동 초안 저장 · '+formatKST(d.created)+(d.body!==x.body?' · 최신 자료와 달라 현재 초안을 확인하세요.':' · 발송 대기'):x.clock<'16:50'?'매일 16:50 자동 초안 작성 예정 · 지금도 최신 문구 확인 가능':'16:50 이후 자동 초안 대기 · 저장 자료 및 서버 일정 확인'
-   }else el('scheduled').textContent=x.sight?.saved?'운항부 시야 '+x.sight.saved+' 저장':'운항부 시야 입력 대기'
+   }else el('scheduled').textContent=x.sight?.saved?'운항부 시야 '+x.sight.saved+' 저장':x.preObservation?'운항부 시야 입력 대기 · 예약 가능 항차 먼저 공유 가능':'운항부 시야 입력 대기'
    el('text').textContent=x.ready&&x.body?composed(x.body):(x.reason||'안내문 생성 대기')
    el('guide').hidden=!x.ready
-   el('guide').textContent=dayOffset?'매표소·승선신고서 안내':'가이드 전용 페이지'
+   el('guide').textContent=dayOffset?'매표소·승선신고서 안내':'운항 안내 · 매표소 위치'
    el('count').textContent=''
    drawText()
  }
@@ -87,9 +109,9 @@ export function office068(root,db,viewer=false){
    busy=true;buttons()
    if(!quiet){status('');el('source').textContent='최신 자료 조회 중…'}
    try{
-     const {data,error}=await db.rpc('udo_share068',{target})
+     const data=await readShare(target,dayOffset)
      if(id!==seq||!active())return
-     if(error||!data||data.day!==target||dayAt(dayOffset)!==target||typeof data.ready!=='boolean'||!Array.isArray(data.slots))throw error||Error('날짜 또는 자료 검증 실패')
+     if(dayAt(dayOffset)!==target)throw Error('날짜 또는 자료 검증 실패')
      paint(data);status('')
    }catch(e){if(id===seq&&active()){invalidate('조회 실패 · 전산 인원/068 SQL 확인');status(e?.message||'다시 조회해 주세요.')}}
    finally{if(id===seq&&active()){busy=false;buttons()}}
@@ -99,9 +121,9 @@ export function office068(root,db,viewer=false){
    if(!record?.ready||viewer||busy)return null
    const before=record,offset=dayOffset,target=dayAt(offset)
    try{
-     const {data,error}=await db.rpc('udo_share068',{target})
+     const data=await readShare(target,offset)
      if(!active()||dayOffset!==offset)return null
-     if(error||!data||data.day!==target)throw error||Error('날짜 확인 필요')
+     if(data.day!==target)throw Error('날짜 확인 필요')
      if(!data.ready||before.body!==data.body||before.day!==data.day||before.snapshot_rev!==data.snapshot_rev){
        paint(data);status('자료가 변경되었습니다. 최신 안내문을 확인한 후 다시 눌러 주세요.');return null
      }
@@ -118,7 +140,7 @@ export function office068(root,db,viewer=false){
  function fresh(){if(!freshness())return false;if(Date.now()-lastPaint>45000){status('자료가 45초 이상 지났습니다. 최신 자료를 다시 조회해 주세요.');return false}return true}
  el('copy').onclick=async()=>{if(!fresh())return;const body=await verified();if(!body)return;const text=body+(dayOffset?'':'\n\n[가이드 전용 페이지]\n'+guideURL);try{await navigator.clipboard.writeText(text);status('복사 완료 · 카카오톡에서 붙여넣어 주세요.')}catch{status('복사 권한이 없습니다. 안내문을 직접 선택해 복사해 주세요.')}}
  el('native').onclick=async()=>{if(!fresh())return;try{await navigator.share({text:composed()+(dayOffset?'':'\n\n'+guideURL)});status('공유창에서 전송 여부를 확인해 주세요.')}catch(e){status(e.name==='AbortError'?'공유를 취소했습니다.':'기기 공유를 열 수 없습니다. 안내문 복사를 사용하세요.')}}
- el('kakao').onclick=async()=>{if(!fresh()||requiresReload||composed().length>200||!window.Kakao?.isInitialized?.())return;try{const url=dayOffset?arrivalURL:guideURL;await window.Kakao.Share.sendDefault({objectType:'text',text:composed(),buttonTitle:dayOffset?'매표소·승선신고서 안내':'가이드 전용 페이지',link:{webUrl:url,mobileWebUrl:url}});status('카카오톡에서 받는 분과 실제 발송 결과를 확인하세요.')}catch{status('공유창 연결 실패 · 카카오 설정 또는 팝업을 확인하세요.')}}
+ el('kakao').onclick=async()=>{if(!fresh()||requiresReload||composed().length>200||!window.Kakao?.isInitialized?.())return;try{const url=dayOffset?arrivalURL:guideURL;await window.Kakao.Share.sendDefault({objectType:'text',text:composed(),buttonTitle:dayOffset?'매표소·승선신고서 안내':'운항 안내 · 매표소 위치',link:{webUrl:url,mobileWebUrl:url}});status('카카오톡에서 받는 분과 실제 발송 결과를 확인하세요.')}catch{status('공유창 연결 실패 · 카카오 설정 또는 팝업을 확인하세요.')}}
  function kakaoConnect(key,save=true){
    if(viewer||kakaoBusy)return
    if(requiresReload){el('connection').textContent='키 변경 전 페이지를 새로고침해 주세요.';return}
