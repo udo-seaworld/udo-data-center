@@ -5,11 +5,11 @@ import {renderTourism} from './tourism059b.js';
 import {renderMemo} from './memo059b.js';
 import {renderBuilder} from "./page-builder.js?v=091";
 import {db,profile} from './auth.js';
-const $=s=>document.querySelector(s);const customer=['인지 경로','전광판 QR 유입','고객 리뷰 관리','갤러리 관리','희망 항차 선호도','고객불만','QR 유입 및 탑승 전환']
+const $=s=>document.querySelector(s);const customer=['인지 경로','전광판 QR 유입','고객 리뷰 관리','갤러리 관리','희망 항차 선호도','고객불만','QR 유입 및 탑승 전환','우디 이벤트 통계']
 const pages={
  office:['예약실 전용 페이지','ai승인전/수동 항차 공유','태블릿 FAQ','전산 인원 확인','실시간 운항 현황','시야 기록','운항부 입력',...customer,'고객 콘텐츠','통계 및 보고서','개발요청'],
  crew:['운항부 전용 페이지','시야 기록','운항부 입력','개발요청'],
- sales:['영업부 전용 페이지','희망 항차 선호도','인지 경로','전광판 QR 유입','고객불만','고객 리뷰 관리','고객 콘텐츠','제주관광데이터','통계 및 보고서','개발요청'],
+ sales:['영업부 전용 페이지','희망 항차 선호도','인지 경로','전광판 QR 유입','고객불만','고객 리뷰 관리','고객 콘텐츠','우디 이벤트 통계','제주관광데이터','통계 및 보고서','개발요청'],
  ticket:['매표실 전용 페이지','바코드 인증','전산 인원 확인','실시간 운항 현황','태블릿 FAQ']
 }
 const keyB=new URLSearchParams(location.search).get('dept'),dept=Object.hasOwn(pages,keyB)?keyB:''
@@ -32,6 +32,11 @@ closeWeather?.(); closeWeather=null;
 markActive(name);$('#detail').replaceChildren();$('#heading').textContent=name.trim();$('#tiles').replaceChildren();const isGuide=name.trim()==='ai승인전/수동 항차 공유';
 $('#subtitle').textContent=isGuide?'가이드 안내 · 카카오톡 문구 작성 및 복사':'수중 관측 · 해상 예보 · 제주 관광데이터';
 if(dept)$('#subtitle').textContent=pages[dept][0]
+if(name==='우디 이벤트 통계'){
+ $('#subtitle').textContent='우디 여행 유형 이벤트 · 익명 참여 통계';
+ const host=document.createElement('div');$('#detail').append(host);
+ import('./udi-event-admin.js?v=1').then(m=>{if(host.isConnected)m.mount(host,db)}).catch(()=>host.textContent='우디 이벤트 통계 파일을 확인하세요.');return;
+}
 if(name==='태블릿 FAQ'){
  $('#subtitle').textContent='고객용 다국어 질문·답변 · 태블릿 전용 화면';
  const panel=$('#detail'),toolbar=document.createElement('div');
