@@ -1,7 +1,7 @@
-// 공개 전 반드시 운영일, 상품, 인스타 계정 확인 후 live: true 로 변경
+// 실전 운영 모드. 배포 전에 운영일, 상품, 인스타 계정 확인.
 export const event = {
-  live: false,
-  id: 'udi-jeju-trip-01',
+  live: true,
+  id: 'udi-jeju-trip-02',
   start: '2026-12-29',
   end: '2027-01-04',
   announce: '2027-01-05',
