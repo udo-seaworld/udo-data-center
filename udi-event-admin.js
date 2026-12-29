@@ -1,4 +1,4 @@
-import {event} from './udi-event-config.js?v=3';
+import {event} from './udi-event-config.js?v=4';
 import {types} from './udi-types.js?v=2';
 export function mount(host,db){
  const root=document.createElement('div');host.append(root);

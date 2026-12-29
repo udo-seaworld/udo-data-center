@@ -1,4 +1,4 @@
-import {event} from './udi-event-config.js?v=3';
+import {event} from './udi-event-config.js?v=4';
 import {questions,types,classify} from './udi-types.js?v=2';
 import {URL as DB_URL, KEY as DB_KEY} from './config.js';
 const $=s=>document.querySelector(s), screen=$('#screen');
@@ -6,17 +6,8 @@ const kst=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numer
 const active=()=>event.live&&kst()>=event.start&&kst()<=event.end;
 const fmt=d=>d.replace(/^(\d{4})-(\d{2})-(\d{2})$/,(_,y,m,n)=>y+'. '+Number(m)+'. '+Number(n)+'.');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const asset=name=>'udi-assets/udi-'+name+'-poses.png';
-// Bounds measured from the original transparent sheets; include all pose artwork and accents.
-const bounds={
- office:[[29,47,378,347],[418,36,736,346],[783,52,1083,333],[1130,51,1512,331],[47,373,352,666],[418,361,691,675],[769,374,1100,657],[1188,377,1472,667],[36,696,334,991],[379,698,719,986],[757,696,1106,975],[1125,717,1503,987]],
- travel:[[48,20,372,319],[429,54,733,312],[810,49,1090,322],[1199,48,1448,329],[60,352,326,661],[429,374,748,649],[796,389,1091,636],[1169,381,1476,645],[62,696,362,983],[412,712,713,986],[795,698,1066,993],[1145,704,1500,983]]
-};
-function crop(pose){const [x,y,r,b]=bounds[pose[0]][pose[1]];return [x,y,r-x,b-y]}
-function sprite(pose,cls='hero',alt='우디'){
- const [x,y,w,h]=crop(pose);
- return `<svg class="sprite ${cls}" role="img" aria-label="${esc(alt)}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet"><svg width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}" overflow="hidden"><image href="${asset(pose[0])}" width="1536" height="1024"/></svg></svg>`;
-}
+const asset=([sheet,i])=>'udi-assets/udi-pose-'+sheet+'-'+String(i+1).padStart(2,'0')+'.png';
+function sprite(pose,cls='hero',alt='우디'){return `<img class="sprite ${cls}" src="${asset(pose)}" alt="${esc(alt)}" decoding="async">`;}
 const companion=()=>['family','friends_partner','solo'][answers[2]];
 const uuid=()=>crypto.randomUUID?.()??'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(Number(c)^crypto.getRandomValues(new Uint8Array(1))[0]&15>>Number(c)/4).toString(16));
 let session;try{session=localStorage.getItem(event.id);if(!session){session=uuid();localStorage.setItem(event.id,session)}}catch{session=uuid()}
@@ -45,7 +36,7 @@ async function makeImage(){
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=blue;ctx.font='bold 32px system-ui,sans-serif';ctx.fillText('UDI / 제주 여행 성향 테스트',540,150);
  rounded(478,198,124,124,62,'#ffce38',navy);ctx.fillStyle=navy;ctx.font='bold 64px system-ui,sans-serif';ctx.fillText(currentType,540,260);
  ctx.font='bold 68px system-ui,sans-serif';ctx.fillText(t.name,540,380);
- const img=new Image();img.src=asset(t.pose[0]);await img.decode();const [sx,sy,sw,sh]=crop(t.pose),scale=Math.min(506/sw,450/sh),dw=sw*scale,dh=sh*scale;ctx.drawImage(img,sx,sy,sw,sh,540-dw/2,647-dh/2,dw,dh);
+ const img=new Image();img.src=asset(t.pose);await img.decode();const sw=img.naturalWidth,sh=img.naturalHeight,scale=Math.min(506/sw,450/sh),dw=sw*scale,dh=sh*scale;ctx.drawImage(img,540-dw/2,647-dh/2,dw,dh);
  ctx.fillStyle=navy;ctx.font='bold 43px system-ui,sans-serif';paintText(ctx,'“'+t.tag+'”',540,915,850,55);
  ctx.font='bold 31px system-ui,sans-serif';let tags=t.traits.map(v=>'#'+v), widths=tags.map(x=>ctx.measureText(x).width+34), total=widths.reduce((a,b)=>a+b,0)+14*(widths.length-1), x=(1080-total)/2;
  tags.forEach((tag,j)=>{rounded(x,999,widths[j],57,26,'#dff1f8');ctx.fillStyle=blue;ctx.fillText(tag,x+widths[j]/2,1028);x+=widths[j]+14});
