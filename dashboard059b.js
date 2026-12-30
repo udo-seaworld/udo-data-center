@@ -5,15 +5,15 @@ import {renderTourism} from './tourism059b.js';
 import {renderMemo} from './memo059b.js';
 import {renderBuilder} from "./page-builder.js?v=091";
 import {db,profile} from './auth.js';
-const $=s=>document.querySelector(s);const customer=['인지 경로','전광판 QR 유입','고객 리뷰 관리','갤러리 관리','희망 항차 선호도','고객불만','QR 유입 및 탑승 전환','우디 이벤트 통계']
+const $=s=>document.querySelector(s);const customer=['인지 경로','전광판 QR 유입','고객 리뷰 관리','갤러리 관리','희망 항차 선호도','고객불만','QR 유입 및 탑승 전환']
 const pages={
- office:['예약실 전용 페이지','ai승인전/수동 항차 공유','태블릿 FAQ','전산 인원 확인','실시간 운항 현황','시야 기록','운항부 입력',...customer,'고객 콘텐츠','통계 및 보고서','개발요청'],
+ office:['예약실 전용 페이지','금일 예약 톡','명일 예약 톡','태블릿 FAQ','전산 인원 확인','실시간 운항 현황','시야 기록','운항부 입력',...customer,'고객 콘텐츠','통계 및 보고서','개발요청'],
  crew:['운항부 전용 페이지','시야 기록','운항부 입력','개발요청'],
- sales:['영업부 전용 페이지','희망 항차 선호도','인지 경로','전광판 QR 유입','고객불만','고객 리뷰 관리','고객 콘텐츠','우디 이벤트 통계','제주관광데이터','통계 및 보고서','개발요청'],
+ sales:['영업부 전용 페이지','희망 항차 선호도','인지 경로','전광판 QR 유입','고객불만','고객 리뷰 관리','고객 콘텐츠','제주관광데이터','통계 및 보고서','개발요청'],
  ticket:['매표실 전용 페이지','바코드 인증','전산 인원 확인','실시간 운항 현황','태블릿 FAQ']
 }
 const keyB=new URLSearchParams(location.search).get('dept'),dept=Object.hasOwn(pages,keyB)?keyB:''
-const menus=dept?[...pages[dept].slice(1),'통합 대시보드로']:['통합 대시보드','전용 페이지','　예약실 전용 페이지','　운항부 전용 페이지','　영업부 전용 페이지','　발권 고객 안내 열기','　태블릿 FAQ','　매표실 전용 페이지','　개발요청','발권 고객 안내','운영 기록','　일일 운영 기록','　이용객 및 예약 경로 기록','　기상 및 해상 환경','　전산 인원 확인','　실시간 운항 현황','　시야 기록','　운항부 입력','디지털 유입','　디지털 유입 분석','고객 데이터 및 의견 수집',...customer.map(x=>'　'+x),'고객 콘텐츠','제주관광데이터','통계 및 보고서']
+const menus=dept?[...pages[dept].slice(1),'통합 대시보드로']:['통합 대시보드','금일 예약 톡','명일 예약 톡','전용 페이지','　예약실 전용 페이지','　운항부 전용 페이지','　영업부 전용 페이지','　발권 고객 안내 열기','　태블릿 FAQ','　매표실 전용 페이지','　개발요청','발권 고객 안내','운영 기록','　일일 운영 기록','　이용객 및 예약 경로 기록','　기상 및 해상 환경','　전산 인원 확인','　실시간 운항 현황','　시야 기록','　운항부 입력','디지털 유입','　디지털 유입 분석','고객 데이터 및 의견 수집',...customer.map(x=>'　'+x),'고객 콘텐츠','제주관광데이터','통계 및 보고서']
 let private631=false,uid631=null,ownerB=false
 let viewer037=false;const navButtons=new Map(), navGroups=[];
 function openGroup(group){for(const g of navGroups){const open=g===group;g.body.hidden=!open;g.button.setAttribute('aria-expanded',String(open));}}
@@ -29,14 +29,9 @@ if(name==='발권 고객 안내 열기')name='발권 고객 안내'
 if(name==='디지털 유입 분석')return
 
 closeWeather?.(); closeWeather=null;
-markActive(name);$('#detail').replaceChildren();$('#heading').textContent=name.trim();$('#tiles').replaceChildren();const isGuide=name.trim()==='ai승인전/수동 항차 공유';
-$('#subtitle').textContent=isGuide?'가이드 안내 · 카카오톡 문구 작성 및 복사':'수중 관측 · 해상 예보 · 제주 관광데이터';
+markActive(name);$('#detail').replaceChildren();$('#heading').textContent=name.trim();$('#tiles').replaceChildren();const isGuide=['금일 예약 톡','명일 예약 톡','ai승인전/수동 항차 공유'].includes(name.trim());
+$('#subtitle').textContent=isGuide?'전산 자료 조회 · 항차 선택 · 직원 수동 발송':'수중 관측 · 해상 예보 · 제주 관광데이터';
 if(dept)$('#subtitle').textContent=pages[dept][0]
-if(name==='우디 이벤트 통계'){
- $('#subtitle').textContent='우디 여행 유형 이벤트 · 익명 참여 통계';
- const host=document.createElement('div');$('#detail').append(host);
- import('./udi-event-admin.js?v=1').then(m=>{if(host.isConnected)m.mount(host,db)}).catch(()=>host.textContent='우디 이벤트 통계 파일을 확인하세요.');return;
-}
 if(name==='태블릿 FAQ'){
  $('#subtitle').textContent='고객용 다국어 질문·답변 · 태블릿 전용 화면';
  const panel=$('#detail'),toolbar=document.createElement('div');
@@ -87,11 +82,11 @@ if(['모바일 해저 탐험증','희망 항차 선호도'].includes(name.trim()
  import('./votes038.js?v=043').then(m=>m.view(top,db,pref)).catch(()=>top.textContent='월간 집계를 불러오지 못했습니다.');return}
 if(name==='예약실 전용 페이지'||name==='통계 및 보고서'||isGuide){
  const reports=name==='통계 및 보고서';const h=document.createElement('div');$('#detail').append(h)
- $('#subtitle').textContent=reports?'운항 · 리뷰 · 기상 · 고객 유입 / 한국 시간 기준':'초안 자동 작성 · 직원 확인 후 카카오톡 공유'
- const mod=reports?import('./reports059b.js'):import('./office056.js?v=20261223share2')
- mod.then(m=>{if(h.isConnected)return (reports?m.reports:m.office)(h,db,viewer037||dept==="sales")}).catch(e=>h.textContent='화면 로딩 실패 · '+e.message);return}
+ $('#subtitle').textContent=reports?'운항 · 리뷰 · 기상 · 고객 유입 / 한국 시간 기준':'전산 자료 조회 · 항차 선택 · 직원 수동 발송'
+ const mod=reports?import('./reports059b.js'):import('./office056.js?v=20261230black072')
+ mod.then(m=>{if(h.isConnected)return reports?m.reports(h,db,viewer037||dept==='sales'):m.office(h,db,viewer037||dept==='sales',{offset:name==='명일 예약 톡'?1:0,privateCounts:private631,bridge:private631,onMode:i=>{const title=i===1?'명일 예약 톡':'금일 예약 톡';markActive(title);$('#heading').textContent=title}})}).catch(e=>h.textContent='화면 로딩 실패 · '+e.message);return}
 if(['갤러리 관리','고객 리뷰 관리'].includes(name.trim())&&!(name.trim()==='고객 리뷰 관리'&&viewer037)){const host=document.createElement('div');$('#detail').append(host);import('./content059b.js').then(m=>{if(host.isConnected)m.mount(host,db,name.trim()==='갤러리 관리'?'gallery':'review')}).catch(()=>host.textContent='목록을 불러오지 못했습니다. 다시 접속해 주세요.');return;}
-if(['고객 리뷰 관리' ,'콘텐츠 제작 현황'].includes(name.trim())){feedPage($('#detail'),name.trim());return;}if(name==='통합 대시보드'){const detail=$("#detail");renderHome(detail,show);const home=detail.querySelector("#seaHome");import("./weather-home.js?v=010254").then(m=>{if(home.isConnected)closeWeather=m.start(home,db,show)}).catch(()=>{home.textContent="관측 요약을 열 수 없습니다."});return;}if(['고객 리뷰 관리','콘텐츠 제작 현황','통계 및 보고서','이용객 및 예약 경로 기록'].includes(name)){renderExtra($('#detail'),name).catch(e=>$('#detail').textContent=e.message);return;}if(name.trim()==='기상 및 해상 환경'){
+if(['고객 리뷰 관리' ,'콘텐츠 제작 현황'].includes(name.trim())){feedPage($('#detail'),name.trim());return;}if(name==='통합 대시보드'){const detail=$("#detail");renderHome(detail,show);const shortcuts=document.createElement("div");shortcuts.className="airport-actions";for(const name of ["금일 예약 톡","명일 예약 톡"]){const b=document.createElement("button");b.type="button";b.textContent=name;b.onclick=()=>show(name);shortcuts.append(b)}$("#tiles").append(shortcuts);const home=detail.querySelector("#seaHome");import("./weather-home.js?v=010254").then(m=>{if(home.isConnected)closeWeather=m.start(home,db,show)}).catch(()=>{home.textContent="관측 요약을 열 수 없습니다."});return;}if(['고객 리뷰 관리','콘텐츠 제작 현황','통계 및 보고서','이용객 및 예약 경로 기록'].includes(name)){renderExtra($('#detail'),name).catch(e=>$('#detail').textContent=e.message);return;}if(name.trim()==='기상 및 해상 환경'){
  const host=document.createElement('div');
  $('#detail').append(host);
  const manual=(target=host)=>renderWorkspace(target,'weather').catch(()=>target.textContent='기록 화면 조회 실패');
@@ -110,7 +105,7 @@ if(ownerB){try{
 }catch{private631=false}}
 if(!private631){const idx=menus.findIndex(x=>x.trim()==='전산 인원 확인');if(idx>=0)menus.splice(idx,1)}
 viewer037=p.role==='viewer';if(dept)document.querySelector('header strong').textContent=pages[dept][0];$('#who').textContent=(p.display_name||'직원')+' / '+p.role;$('#loading').hidden=true;$('#app').hidden=false;buildNav();show(menus[0]);}}catch(e){$('#loading').textContent='권한 확인 실패: '+e.message;}
-$('#menu').onclick=()=>$('#nav').classList.toggle('closed');$('#theme').onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('udo-theme',document.body.classList.contains('light')?'light':'dark');};if(localStorage.getItem('udo-theme')==='light')document.body.classList.add('light');$('#logout').onclick=async()=>{const {error}=await db.auth.signOut();if(error){alert(error.message);return;}location.replace('index.html');};db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(private631&&session?.user?.id!==uid631)){private631=false;$('#app').replaceChildren();location.replace('index.html')}});window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+$('#menu').onclick=()=>$('#nav').classList.toggle('closed');$('#theme').onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('udo-theme072',document.body.classList.contains('light')?'light':'dark');};if(localStorage.getItem('udo-theme072')==='light')document.body.classList.add('light');$('#logout').onclick=async()=>{const {error}=await db.auth.signOut();if(error){alert(error.message);return;}location.replace('index.html');};db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(private631&&session?.user?.id!==uid631)){private631=false;$('#app').replaceChildren();location.replace('index.html')}});window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 
 function panel60(h){
  const now=new Date(Date.now()+32400000).toISOString().slice(0,10)

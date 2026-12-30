@@ -1,0 +1,86 @@
+/* AIRPORT BLACK / UDO 072. Only staff dashboard and reservation screen. */
+body.airport072{--bg:#0c0c0e;--panel:#151517;--text:#f3f3f4;--muted:#a6a6ad;--line:#303034;--accent:#f3bd50;--surface:#1d1d20;--green:#74d7a5;--red:#f19b95;--amber:#f3bd50;background:var(--bg);color:var(--text);font-family:Inter,Pretendard,"Noto Sans KR",system-ui,sans-serif;min-height:100vh;color-scheme:dark}
+body.airport072.light{--bg:#f4f4f3;--panel:#fff;--text:#17171a;--muted:#636369;--line:#d9d9dc;--accent:#916200;--surface:#ececee;--green:#17734a;--red:#a92e24;--amber:#916200;color-scheme:light}
+.airport072 #app>header{position:sticky;top:0;z-index:8;min-height:68px;padding:12px 24px;gap:12px;background:var(--bg);border-bottom:1px solid var(--line)}
+.airport072 #app>header strong{font-size:19px;font-weight:850;letter-spacing:.045em}
+.airport072 #app>header small{font-size:12px}
+.airport072 button,.airport072 input,.airport072 textarea,.airport072 select{border-radius:5px}
+.airport072 button{transition:background .12s,border-color .12s}
+.airport072 button:not(:disabled):hover{border-color:var(--accent)}
+.airport072 :is(button,a,input,textarea,select):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.airport072 .layout{min-height:calc(100vh - 68px);align-items:flex-start}
+.airport072 #nav{position:sticky;top:68px;width:250px;max-height:calc(100vh - 68px);overflow:auto;align-self:flex-start;padding:18px 12px;scrollbar-width:thin}
+.airport072 #nav button{color:var(--muted);font-size:14px;font-weight:550;padding:10px 12px;margin:3px 0;border-radius:3px}
+.airport072 #nav button:hover{color:var(--text);background:var(--surface)}
+.airport072 #nav .nav-active{background:var(--surface);color:var(--accent);box-shadow:inset 3px 0 var(--accent);font-weight:760}
+.airport072 #nav .nav-group{color:var(--text);font-weight:700}
+.airport072 #nav .nav-children{margin-left:10px}
+.airport072 .content{padding:30px clamp(18px,3vw,40px);width:100%;max-width:1920px}
+.airport072 .content>small{font-size:11px;letter-spacing:.17em;font-weight:700}
+.airport072 #heading{margin:12px 0 8px;font-size:clamp(27px,3.2vw,42px);letter-spacing:-.045em;line-height:1.2}
+.airport072 #subtitle{font-size:14px;margin:0 0 24px}
+.airport072 .panel{border-radius:8px;padding:22px;box-shadow:none}
+.airport072 #tiles:empty{display:none}
+.airport072 #tiles{margin:0 0 16px;display:block}
+.airport-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.airport-actions button{background:var(--surface);border:1px solid var(--line);color:var(--text);padding:17px 18px;text-align:left;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:space-between}
+.airport-actions button::after{content:'↗';color:var(--accent);font-size:20px}
+.airport072 .ops article,.airport072 .ops .tile{border-radius:6px!important;box-shadow:none!important}
+.airport072 .ops .stack strong{font-variant-numeric:tabular-nums;font-weight:750}
+.airport072 .work-card,.airport072 #detail details{border-radius:6px}
+.airport072 #detail .box{border-color:var(--line)}
+.airport072 a{color:var(--accent)}
+.airport072 .o72links{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.airport072 .o72links a{padding:8px 11px;border:1px solid var(--line);border-radius:5px;font-size:13px;color:var(--text);text-decoration:none}
+.airport072 .o72links a:hover{color:var(--accent);border-color:var(--accent)}
+.o72{container-type:inline-size;font-variant-numeric:tabular-nums}
+.o72top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.o72tabs{display:flex;gap:6px;flex-wrap:wrap}
+.o72top button{font-weight:700}
+.o72tabs button[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.o72layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,340px);gap:14px;align-items:start}
+.o72left,.o72right{min-width:0}
+.o72right{position:sticky;top:84px}
+.o72panel{padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:6px;margin:0 0 14px}
+.o72heading{display:flex;gap:8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.o72heading h2{font-size:17px;margin:0 0 6px;line-height:1.3}
+.o72heading b{font-size:13px;color:var(--accent)}
+.o72source{font-size:12px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+.o72bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 0 12px}
+.o72bar span{color:var(--accent);font-size:13px;font-weight:800}
+.o72bar button{font-size:12px;padding:7px 10px}
+.o72slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:7px}
+.o72 .o72slot{min-width:0;min-height:108px;display:flex;align-items:flex-start;flex-direction:column;gap:3px;padding:12px 10px;text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--text);position:relative}
+.o72 .o72slot strong{font-size:clamp(23px,4cqw,30px);font-weight:760;letter-spacing:-.06em;line-height:1.2}
+.o72 .o72slot[aria-pressed=true]{border:1px solid var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--surface)}
+.o72 .o72slot .o72state{font-size:12px;color:var(--muted);font-weight:600}
+.o72 .o72slot[data-code=open] .o72state{color:var(--green)}
+.o72 .o72slot:is([data-code=near],[data-code=recruit]) .o72state{color:var(--amber)}
+.o72 .o72slot[data-code=full] .o72state{color:var(--red)}
+.o72 .o72slot small{font-size:11px;white-space:nowrap}
+.o72 .o72slot .o72toggle{align-self:stretch;display:block;text-align:center;margin-top:auto;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:3px;line-height:1.75;font-size:11px;letter-spacing:.08em;font-weight:800}
+.o72 .o72slot[aria-pressed=true] .o72toggle{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.o72 .o72slot:disabled{opacity:.52;cursor:not-allowed}
+.o72 p{font-size:12px;color:var(--muted);line-height:1.6;margin:10px 0}
+.o72chat{background:#b6c9dc;color:#17252e;padding:12px;border-radius:5px;margin:10px 0 8px}
+.o72sender{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:750;margin-bottom:8px}
+.o72sender b{background:#14191f;color:#f6c55e;padding:6px 7px;border-radius:6px;font-size:12px}
+.o72bubble{margin-left:28px;background:#fff;color:#1b2127;border-radius:5px;padding:12px;white-space:pre-wrap;font-size:13px;line-height:1.55;overflow-wrap:anywhere;min-height:66px}
+.o72guide{border-top:1px solid #d7dce2;padding-top:8px;margin-top:8px;text-align:center;font-weight:700;font-size:12px;color:#263345}
+.o72meta{display:flex;justify-content:space-between;gap:6px;margin:6px 0}
+.o72meta small{font-size:11px}
+.o72 .o72kakao{background:#fee500;color:#151300;border-color:#fee500;width:100%;font-weight:800;padding:12px 9px;margin:4px 0 7px}
+.o72 .o72kakao:disabled{opacity:.35}
+.o72actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.o72actions button{padding:10px 6px;font-size:13px;font-weight:650}
+.o72status{min-height:1.5em;color:var(--accent)!important}
+.o72 label{font-size:12px;margin:10px 0}
+.o72 textarea,.o72 input{font-size:13px;padding:9px}
+.o72 details summary{font-size:13px;cursor:pointer}
+.o72bridge{margin-top:12px!important}
+.o72bridge .box{min-width:0;overflow-x:auto}
+.o72bridge #table62 td:last-child,.o72bridge #sum62{color:var(--accent)!important}
+.o72bridge #table62 :is(td,th){border-color:var(--line)!important}
+@container(max-width:760px){.o72layout{grid-template-columns:minmax(0,1fr)}.o72right{position:static}}
+@media(max-width:760px){.airport072 #app>header{position:static;padding:12px;min-height:0}.airport072 #app>header strong{font-size:16px}.airport072 .layout{display:block}.airport072 #nav{position:static;width:100%;max-height:42vh;border-right:0;border-bottom:1px solid var(--line)}.airport072 .content{padding:18px 12px}.airport072 .panel{padding:12px}.airport-actions button{font-size:14px;padding:12px}.o72panel{padding:12px}}
+@media(prefers-reduced-motion:reduce){.airport072 button{transition:none}}
